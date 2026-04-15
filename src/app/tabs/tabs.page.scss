@@ -1,0 +1,27 @@
+:host {
+  ion-tab-bar {
+    ion-tab-button:nth-child(3) {
+      ::ng-deep ion-icon {
+        font-size: 24px !important;
+        color: white !important;
+        background: var(--ion-color-primary) !important;
+        border-radius: 50% !important;
+        padding: 7px !important;
+        box-shadow: 0 4px 12px rgba(26, 115, 232, 0.5) !important;
+        margin-top: -12px !important;
+        animation: pulse 2s infinite !important;
+        transition: transform 0.2s ease !important;
+      }
+
+      &:active ::ng-deep ion-icon {
+        transform: scale(0.9) rotate(90deg) !important;
+      }
+    }
+  }
+}
+
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(26, 115, 232, 0.5); }
+  70%  { box-shadow: 0 0 0 8px rgba(26, 115, 232, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(26, 115, 232, 0); }
+}

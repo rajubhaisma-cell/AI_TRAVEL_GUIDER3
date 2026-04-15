@@ -1,0 +1,152 @@
+<!-- ─── FAB Button ───────────────────────────────────────────────────────── -->
+<div class="chat-fab" (click)="toggleChat()" [class.open]="isOpen" [class.speaking]="isSpeakingNow">
+  <div class="fab-rings" *ngIf="isSpeakingNow">
+    <span></span><span></span><span></span>
+  </div>
+  <ion-icon [name]="isOpen ? 'close-outline' : 'chatbubble-ellipses-outline'"></ion-icon>
+  <span class="fab-badge" *ngIf="hasNewMessage && !isOpen"></span>
+</div>
+
+<!-- ─── Chat Panel ───────────────────────────────────────────────────────── -->
+<div class="chat-panel" [class.visible]="isOpen">
+
+  <!-- Header -->
+  <div class="chat-header" [class.listening-header]="isListening" [class.speaking-header]="isSpeakingNow">
+    <div class="header-left">
+      <div class="bot-avatar" [class.speaking-avatar]="isSpeakingNow">
+        <ion-icon name="sparkles-outline"></ion-icon>
+        <!-- Speaking mouth bars -->
+        <div class="mouth-bars" *ngIf="isSpeakingNow">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="header-info">
+        <span class="bot-name">Travel AI</span>
+        <span class="bot-status">
+          <span class="status-dot"
+            [class.listening-dot]="isListening"
+            [class.speaking-dot]="isSpeakingNow"
+            [class.processing-dot]="isProcessing">
+          </span>
+          <span *ngIf="isListening">Listening...</span>
+          <span *ngIf="isSpeakingNow">Speaking...</span>
+          <span *ngIf="isProcessing">Processing...</span>
+          <span *ngIf="!isListening && !isSpeakingNow && !isProcessing">Online</span>
+        </span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <!-- Mute toggle -->
+      <button class="icon-btn" (click)="toggleMute()" [class.muted]="isMuted">
+        <ion-icon [name]="isMuted ? 'volume-mute-outline' : 'volume-high-outline'"></ion-icon>
+      </button>
+      <button class="icon-btn" (click)="clearChat()">
+        <ion-icon name="refresh-outline"></ion-icon>
+      </button>
+      <button class="icon-btn close" (click)="closeChat()">
+        <ion-icon name="close-outline"></ion-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- ─── Waveform Bar (shown while listening) ──────────────────────────── -->
+  <div class="waveform-container" *ngIf="isListening">
+    <div class="waveform-label">🎤 Listening — speak now</div>
+    <div class="waveform">
+      <div
+        *ngFor="let bar of waveformBars; let i = index"
+        class="waveform-bar"
+        [style.height.px]="bar"
+        [style.animation-delay]="(i * 0.05) + 's'">
+      </div>
+    </div>
+    <div class="waveform-hint">Tap mic to cancel</div>
+  </div>
+
+  <!-- ─── Processing indicator ──────────────────────────────────────────── -->
+  <div class="processing-bar" *ngIf="isProcessing">
+    <div class="processing-fill"></div>
+  </div>
+
+  <!-- Messages -->
+  <div class="chat-messages" [class.dimmed]="isListening">
+
+    <div *ngFor="let msg of messages"
+         class="message-wrapper"
+         [class.user]="msg.role === 'user'"
+         [class.assistant]="msg.role === 'assistant'">
+
+      <div class="msg-avatar" *ngIf="msg.role === 'assistant'">
+        <ion-icon name="sparkles-outline"></ion-icon>
+      </div>
+
+      <div class="message-bubble">
+        <p [innerHTML]="formatMessage(msg.content)"></p>
+        <span class="msg-time">{{ getTime(msg.timestamp) }}</span>
+      </div>
+
+    </div>
+
+    <!-- Typing indicator -->
+    <div class="message-wrapper assistant" *ngIf="isTyping">
+      <div class="msg-avatar">
+        <ion-icon name="sparkles-outline"></ion-icon>
+      </div>
+      <div class="message-bubble typing">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <div #messagesEnd></div>
+  </div>
+
+  <!-- Suggestion Chips -->
+  <div class="suggestions" *ngIf="suggestions.length > 0 && !isListening">
+    <button
+      *ngFor="let s of suggestions"
+      class="suggestion-chip"
+      (click)="useSuggestion(s)">
+      {{ s }}
+    </button>
+  </div>
+
+  <!-- ─── Input Row ────────────────────────────────────────────────────── -->
+  <div class="chat-input-row" [class.listening-input]="isListening">
+
+    <textarea
+      #inputField
+      [(ngModel)]="userInput"
+      (keydown)="onKeyDown($event)"
+      placeholder="Ask or tap 🎤 to speak..."
+      rows="1"
+      class="chat-input"
+      [disabled]="isListening">
+    </textarea>
+
+    <!-- Mic Button -->
+    <button
+      class="mic-btn"
+      (click)="toggleMic()"
+      [class.active]="isListening"
+      [class.processing]="isProcessing"
+      [disabled]="isTyping">
+      <div class="mic-ripple" *ngIf="isListening">
+        <span></span><span></span>
+      </div>
+      <ion-icon [name]="isListening ? 'mic-off-outline' : 'mic-outline'"></ion-icon>
+    </button>
+
+    <!-- Send Button -->
+    <button
+      class="send-btn"
+      (click)="sendMessage()"
+      [disabled]="!userInput.trim() || isTyping || isListening">
+      <ion-icon name="send-outline"></ion-icon>
+    </button>
+
+  </div>
+
+</div>
+
+<!-- Backdrop -->
+<div class="chat-backdrop" *ngIf="isOpen" (click)="closeChat()"></div>

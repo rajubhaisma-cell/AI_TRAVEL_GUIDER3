@@ -1,0 +1,33 @@
+div {
+  transform: translateY(5%);
+  width: 94%;
+  margin: auto;
+  
+  swiper-container {
+    --swiper-pagination-color: var(--ion-color-secondary);
+    
+    swiper-slide {
+      aspect-ratio: 1405 / 728;
+      max-height: 183px;
+      
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 10px;
+        image-rendering: -webkit-optimize-contrast; // For Safari/iOS
+        image-rendering: crisp-edges; // For other browsers
+        -webkit-backface-visibility: hidden; // Prevents blur on transforms
+        backface-visibility: hidden;
+        transform: translateZ(0); // Force GPU acceleration
+      }
+    }
+  }
+}
+
+swiper-container::part(bullet),
+swiper-container::part(bullet-active) {
+  height: 6px;
+  width: 6px;
+  transform: scale(1);
+}

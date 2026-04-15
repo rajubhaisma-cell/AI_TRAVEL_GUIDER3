@@ -1,0 +1,52 @@
+@defer(when item !== null) {
+<ion-card [routerLink]="['/tabs/tab1/places', item()?.id]">
+  <ion-thumbnail>
+  <img [src]="item()?.image" alt="{{ item()?.name }}" />
+
+    <!-- rating -->
+    <div class="rating">
+      <ion-icon name="star" color="warning"></ion-icon>
+      {{ item()?.rating }}
+    </div>
+
+    <!-- wishlist -->
+    <div class="wishlist">
+      <ion-icon name="heart" color="danger"></ion-icon>
+    </div>
+
+    <!-- type badge -->
+    <div class="type-badge">
+      <ion-badge [color]="getTypeColor(item()?.type!)">
+        {{ item()?.type | titlecase }}
+      </ion-badge>
+    </div>
+  </ion-thumbnail>
+
+  <div class="card-content">
+    <h2>{{ item()?.name }}</h2>
+
+    <p class="info-row">
+      <ion-icon name="location-outline"></ion-icon>
+      <span>{{ item()?.city }}, {{ item()?.state }}</span>
+    </p>
+
+    @if(item()?.duration) {
+      <p class="info-row">
+        <ion-icon name="time-outline"></ion-icon>
+        <span>{{ item()?.duration }}</span>
+      </p>
+    }
+
+    <div class="price-row">
+      <div class="price">
+        <span class="currency">{{ currency }}</span>
+        <span class="amount">{{ item()?.default_price }}</span>
+        <span class="onwards">onwards</span>
+      </div>
+      @if(item()?.cut_price) {
+        <del class="cut-price">{{ currency }}{{ item()?.cut_price }}</del>
+      }
+    </div>
+  </div>
+</ion-card>
+}

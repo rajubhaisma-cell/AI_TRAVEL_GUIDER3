@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "570128753840",
+    "project_id": "ai-travel-planner-a640d",
+    "storage_bucket": "ai-travel-planner-a640d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:570128753840:android:3db08c58a632090d42c775",
+        "android_client_info": {
+          "package_name": "io.ionic.starter"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "570128753840-f9vd2ighma1lfmk1r9f8kanmi3fbrl6t.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "io.ionic.starter",
+            "certificate_hash": "c7ee23e4e8b55fda7e78bd770a2ecb5accdd67c6"
+          }
+        },
+        {
+          "client_id": "570128753840-lviesfk4k56ecvfero5poqnp2a6os774.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBODKaz7638ZJK8RGdKa0lydw31TwE9_tQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "570128753840-lviesfk4k56ecvfero5poqnp2a6os774.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

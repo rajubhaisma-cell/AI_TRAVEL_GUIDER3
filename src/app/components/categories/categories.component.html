@@ -1,0 +1,45 @@
+<ion-row>
+  <div class="container">
+    <swiper-container [modules]="swiperModules" [slidesPerView]="4">
+      <!-- Cars Category -->
+      <swiper-slide>
+        <ion-col (click)="navigateTo('/tabs/tab1/car-booking')">
+          <div class="category-icon">
+            <ion-icon name="car-sport-outline"></ion-icon>
+          </div>
+          <p class="small text-weight-500">Cars</p>
+        </ion-col>
+      </swiper-slide>
+
+      <!-- Flight Category -->
+      <swiper-slide>
+        <ion-col (click)="navigateTo('/tabs/tab1/flight-booking')">
+          <div class="category-icon">
+            <ion-icon name="airplane-outline"></ion-icon>
+          </div>
+          <p class="small text-weight-500">Flights</p>
+        </ion-col>
+      </swiper-slide>
+
+      <!-- Home Category -->
+      <swiper-slide>
+        <ion-col>
+          <div class="category-icon">
+            <ion-icon name="home-outline"></ion-icon>
+          </div>
+          <p class="small text-weight-500">Hotels</p>
+        </ion-col>
+      </swiper-slide>
+
+      <!-- More Category -->
+      <swiper-slide>
+        <ion-col>
+          <div class="category-icon">
+            <ion-icon name="ellipsis-horizontal-circle-outline"></ion-icon>
+          </div>
+          <p class="small text-weight-500">More</p>
+        </ion-col>
+      </swiper-slide>
+    </swiper-container>
+  </div>
+</ion-row>

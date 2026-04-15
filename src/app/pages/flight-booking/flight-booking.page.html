@@ -1,0 +1,126 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button></ion-back-button>
+    </ion-buttons>
+    <ion-title>Flight Booking</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" size="small" (click)="resetBooking()">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="container">
+    <div class="ai-chat-container">
+      <h2>✈️ Flight Assistant</h2>
+      <p>Let me help you find the perfect flight</p>
+
+      <!-- Booking Summary Bar -->
+      <div class="booking-summary" *ngIf="searchParams.from || searchParams.to">
+        <span class="summary-text">{{ getBookingSummary() }}</span>
+      </div>
+
+      <!-- Popular Routes (only at start) -->
+      <div class="popular-routes" *ngIf="currentStep === 'from' && messages.length === 1">
+        <span class="popular-label">🔥 Popular</span>
+        <div class="routes-scroll">
+          <button class="route-chip" *ngFor="let route of popularRoutes" (click)="quickSelect(route.from.city)">
+            {{ route.from.city }} → {{ route.to.city }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat Messages -->
+      <div class="messages" #messagesContainer>
+        <div *ngFor="let msg of messages" class="message" [ngClass]="msg.role">
+          <div class="bubble">{{ msg.content }}</div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div *ngIf="isLoading" class="message assistant">
+          <div class="bubble">
+            <div class="typing-indicator">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flight Result Cards -->
+      <div class="flight-results" *ngIf="showResults && flightResults.length > 0">
+        <h3>🛫 Available Flights</h3>
+        <ion-card *ngFor="let flight of flightResults" class="flight-card" (click)="selectFlight(flight)">
+          <!-- Header: Airline + Price -->
+          <ion-card-header>
+            <div class="flight-header">
+              <div class="airline-info">
+                <ion-icon name="airplane-outline"></ion-icon>
+                <div>
+                  <ion-card-title>{{ flight.legs[0].airline.name }}</ion-card-title>
+                  <p class="flight-number">{{ flight.legs[0].flightNumber }}</p>
+                </div>
+              </div>
+              <div class="price-tag">
+                <span class="price">₹{{ flight.classes | getClassPrice : selectedClassType }}</span>
+                <span class="per-person">per person</span>
+              </div>
+            </div>
+          </ion-card-header>
+
+          <!-- Body: Times + Duration -->
+          <ion-card-content>
+            <div class="flight-details">
+              <div class="time-info">
+                <div class="time-block">
+                  <span class="time">{{ flight.legs[0].departureTime }}</span>
+                  <span class="label">{{ flight.legs[0].departureAirport.code }}</span>
+                </div>
+                <div class="duration-line">
+                  <div class="line"></div>
+                  <span class="duration-text">{{ flight.totalDuration }}</span>
+                  <div class="line"></div>
+                  <ion-icon name="airplane-outline" class="plane-icon"></ion-icon>
+                </div>
+                <div class="time-block">
+                  <span class="time">{{ flight.legs[flight.legs.length-1].arrivalTime }}</span>
+                  <span class="label">{{ flight.legs[flight.legs.length-1].arrivalAirport.code }}</span>
+                </div>
+              </div>
+
+              <!-- Meta: Stops + Class + Refund -->
+              <div class="flight-meta">
+                <ion-badge class="badge-direct" *ngIf="flight.legs.length === 1">Direct</ion-badge>
+                <ion-badge class="badge-stop" *ngIf="flight.legs.length > 1">{{ flight.legs.length - 1 }} Stop</ion-badge>
+                <ion-badge class="badge-class">{{ selectedClassType }}</ion-badge>
+                <ion-badge class="badge-refund" *ngIf="flight.refundable">Refundable</ion-badge>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <!-- Dynamic Suggestion Chips -->
+      <div class="suggestions" *ngIf="suggestions.length > 0 && !showResults">
+        <button class="suggestion-chip" *ngFor="let s of suggestions" (click)="quickSelect(s)">{{ s }}</button>
+      </div>
+
+      <!-- Input -->
+      <div class="input-section">
+        <ion-item lines="none">
+          <ion-input
+            [(ngModel)]="userMessage"
+            placeholder="Type here..."
+            (keyup.enter)="sendMessage()"
+            [disabled]="isLoading || showResults"
+          ></ion-input>
+          <ion-button slot="end" (click)="sendMessage()" [disabled]="!userMessage.trim() || isLoading || showResults">
+            <ion-icon name="send"></ion-icon>
+          </ion-button>
+        </ion-item>
+      </div>
+    </div>
+  </div>
+</ion-content>

@@ -1,0 +1,261 @@
+ion-header {
+  ion-toolbar {
+    border-radius: 0 0 20px 20px;
+    ion-item {
+      --background: transparent;
+      ion-label {
+        font-size: var(--font-size-small);
+        color: lightgray;
+      }
+      p {
+        color: white;
+        font-size: var(--font-size-title);
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        ion-text {
+          padding-left: 5px;
+        }
+        ion-icon {
+          font-size: var(--icon-size-small);
+        }
+      }
+
+      ion-button[slot="end"] {
+        --background: rgba(255, 255, 255, 0.2);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
+        backdrop-filter: blur(10px); /* Background blur effect */
+        -webkit-backdrop-filter: blur(10px); /* Safari compatibility */
+        ion-icon {
+          font-size: var(--icon-size-medium);
+          padding: 5px 0;
+        }
+      }
+
+      ion-button.notification {
+        margin-inline-start: 5px;
+      }
+    }
+
+    ion-row {
+      display: flex;
+      align-items: center;
+      margin: 0 10px 10px 10px;
+      ion-button {
+        ion-icon {
+          font-size: var(--icon-size-medium);
+          padding: 0.5rem;
+        }
+      }
+
+      .srchBar {
+        padding: 0;
+        --border-radius: 10px;
+        --icon-color: var(--ion-color-medium);
+      }
+    }
+  }
+}
+
+ion-content {
+  .container {
+    margin: 0 1.5vh;
+  }
+}
+
+.places-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0 4px;
+}
+
+ion-label p {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  
+  ion-text {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  
+  ion-spinner {
+    --color: var(--ion-color-light);
+    width: 16px;
+    height: 16px;
+  }
+}
+// ── Search Dropdown ─────────────────────────────────────────────────────────
+
+.search-dropdown {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 999;
+  background: var(--ion-background-color, #fff);
+  border-radius: 0 0 16px 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+  animation: dropdownIn 0.2s ease;
+}
+
+@keyframes dropdownIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+// ── State views (loading / empty) ────────────────────────────────────────────
+
+.search-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  gap: 8px;
+  color: var(--ion-color-medium);
+
+  ion-icon {
+    font-size: 36px;
+    margin-bottom: 4px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--ion-color-dark);
+  }
+
+  span {
+    font-size: 13px;
+    color: var(--ion-color-medium);
+  }
+}
+
+// ── Results count label ──────────────────────────────────────────────────────
+
+.results-count {
+  margin: 0;
+  padding: 10px 16px 6px;
+  font-size: 12px;
+  color: var(--ion-color-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  font-weight: 600;
+}
+
+// ── Individual result row ────────────────────────────────────────────────────
+
+.search-result-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--ion-color-light-shade, #e0e0e0);
+  transition: background 0.15s ease;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:active {
+    background: var(--ion-color-light, #f4f4f4);
+  }
+}
+
+// ── Thumbnail ────────────────────────────────────────────────────────────────
+
+.result-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+// ── Text info ────────────────────────────────────────────────────────────────
+
+.result-info {
+  flex: 1;
+  min-width: 0;
+
+  .result-place {
+    margin: 0 0 2px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ion-color-dark);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .result-package {
+    margin: 0 0 6px;
+    font-size: 12px;
+    color: var(--ion-color-medium);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .result-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .result-tag {
+    font-size: 10px;
+    font-weight: 600;
+    background: var(--ion-color-primary);
+    color: #fff;
+    padding: 2px 7px;
+    border-radius: 20px;
+  }
+
+  .result-duration {
+    font-size: 11px;
+    color: var(--ion-color-medium);
+  }
+}
+
+// ── Price column ─────────────────────────────────────────────────────────────
+
+.result-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+
+  .cut-price {
+    font-size: 11px;
+    color: var(--ion-color-medium);
+    text-decoration: line-through;
+  }
+
+  .price {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ion-color-primary);
+  }
+
+  .per-label {
+    font-size: 10px;
+    color: var(--ion-color-medium);
+  }
+}
+
+// ── Home content ─────────────────────────────────────────────────────────────
+
+.container {
+  position: relative;
+}
+
+.places-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 80px;
+}

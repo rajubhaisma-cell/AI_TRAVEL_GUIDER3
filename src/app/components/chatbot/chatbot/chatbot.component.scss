@@ -1,0 +1,429 @@
+// ─── FAB ──────────────────────────────────────────────────────────────────────
+.chat-fab {
+  position: fixed;
+  bottom: 84px;
+  right: 20px;
+  z-index: 1000;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--ion-color-primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  cursor: pointer;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s;
+  ion-icon { font-size: 26px; }
+
+  &.open    { background: #e74c3c; }
+  &:active  { transform: scale(0.93); }
+  &.speaking { background: #8e44ad; }
+
+  // Speaking rings around FAB
+  .fab-rings {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    span {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(142, 68, 173, 0.5);
+      animation: fab-ring 1.5s ease-out infinite;
+      &:nth-child(2) { animation-delay: 0.5s; }
+      &:nth-child(3) { animation-delay: 1s; }
+    }
+  }
+
+  .fab-badge {
+    position: absolute;
+    top: 6px; right: 6px;
+    width: 12px; height: 12px;
+    background: #ff3b30;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    animation: pulse-badge 1.5s infinite;
+  }
+}
+
+// ─── Panel ────────────────────────────────────────────────────────────────────
+.chat-panel {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 999;
+  height: 75vh;
+  max-height: 640px;
+  background: #fff;
+  border-radius: 24px 24px 0 0;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 -8px 40px rgba(0,0,0,0.18);
+  transform: translateY(100%);
+  transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+  overflow: hidden;
+  &.visible { transform: translateY(0); }
+}
+
+// ─── Header ───────────────────────────────────────────────────────────────────
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 16px 12px;
+  background: var(--ion-color-primary);
+  color: #fff;
+  border-radius: 24px 24px 0 0;
+  transition: background 0.4s ease;
+
+  &.listening-header { background: #27ae60; }
+  &.speaking-header  { background: #8e44ad; }
+
+  .header-left { display: flex; align-items: center; gap: 10px; }
+
+  .bot-avatar {
+    position: relative;
+    width: 42px; height: 42px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    ion-icon { font-size: 20px; }
+
+    &.speaking-avatar {
+      background: rgba(255,255,255,0.3);
+      animation: avatar-pulse 0.8s ease-in-out infinite alternate;
+    }
+
+    // Mouth animation bars (below icon)
+    .mouth-bars {
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 2px;
+      align-items: flex-end;
+      height: 10px;
+
+      span {
+        width: 3px;
+        background: #fff;
+        border-radius: 2px;
+        animation: mouth-bar 0.5s ease-in-out infinite alternate;
+        &:nth-child(1) { height: 4px; animation-delay: 0s;    }
+        &:nth-child(2) { height: 8px; animation-delay: 0.1s;  }
+        &:nth-child(3) { height: 10px; animation-delay: 0.2s; }
+        &:nth-child(4) { height: 8px; animation-delay: 0.3s;  }
+        &:nth-child(5) { height: 4px; animation-delay: 0.4s;  }
+      }
+    }
+  }
+
+  .bot-name   { font-weight: 700; font-size: 16px; display: block; }
+  .bot-status {
+    font-size: 12px; opacity: 0.9;
+    display: flex; align-items: center; gap: 5px;
+
+    .status-dot {
+      width: 7px; height: 7px;
+      background: #2ecc71;
+      border-radius: 50%;
+      animation: pulse-dot 2s infinite;
+
+      &.listening-dot  { background: #fff; animation: pulse-dot 0.5s infinite; }
+      &.speaking-dot   { background: #f1c40f; animation: pulse-dot 0.4s infinite; }
+      &.processing-dot { background: #e67e22; animation: pulse-dot 0.6s infinite; }
+    }
+  }
+
+  .header-actions { display: flex; gap: 6px; }
+
+  .icon-btn {
+    background: rgba(255,255,255,0.15);
+    border: none; border-radius: 50%;
+    width: 34px; height: 34px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; cursor: pointer;
+    transition: background 0.2s;
+    ion-icon { font-size: 18px; }
+    &:active { background: rgba(255,255,255,0.3); }
+    &.muted  { background: rgba(255,59,48,0.4); }
+  }
+}
+
+// ─── Waveform ─────────────────────────────────────────────────────────────────
+.waveform-container {
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  padding: 14px 16px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  animation: fadeIn 0.3s ease;
+
+  .waveform-label {
+    color: #2ecc71;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .waveform {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 44px;
+  }
+
+  .waveform-bar {
+    width: 4px;
+    background: linear-gradient(to top, #2ecc71, #27ae60);
+    border-radius: 4px;
+    transition: height 0.05s ease;
+    min-height: 2px;
+  }
+
+  .waveform-hint {
+    color: rgba(255,255,255,0.4);
+    font-size: 11px;
+  }
+}
+
+// ─── Processing Bar ───────────────────────────────────────────────────────────
+.processing-bar {
+  height: 3px;
+  background: #eee;
+  overflow: hidden;
+
+  .processing-fill {
+    height: 100%;
+    width: 40%;
+    background: linear-gradient(90deg, var(--ion-color-primary), #8e44ad);
+    border-radius: 2px;
+    animation: processing-slide 1s ease-in-out infinite;
+  }
+}
+
+// ─── Messages ─────────────────────────────────────────────────────────────────
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #f5f6fa;
+  scroll-behavior: smooth;
+  transition: opacity 0.3s;
+  &.dimmed { opacity: 0.4; pointer-events: none; }
+}
+
+.message-wrapper {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  animation: fadeSlideIn 0.3s ease;
+
+  &.user {
+    flex-direction: row-reverse;
+    .message-bubble {
+      background: var(--ion-color-primary);
+      color: #fff;
+      border-radius: 18px 18px 4px 18px;
+      .msg-time { color: rgba(255,255,255,0.7); }
+    }
+  }
+
+  &.assistant {
+    .message-bubble {
+      background: #fff;
+      color: #1a1a2e;
+      border-radius: 18px 18px 18px 4px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    }
+  }
+}
+
+.msg-avatar {
+  width: 30px; height: 30px;
+  background: var(--ion-color-primary);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  ion-icon { font-size: 15px; color: #fff; }
+}
+
+.message-bubble {
+  max-width: 78%;
+  padding: 10px 14px 6px;
+
+  p { margin: 0 0 4px; font-size: 14px; line-height: 1.5; }
+
+  .msg-time { font-size: 10px; color: #999; display: block; text-align: right; }
+
+  &.typing {
+    padding: 14px 18px;
+    display: flex; gap: 5px; align-items: center;
+    span {
+      width: 8px; height: 8px;
+      background: var(--ion-color-primary);
+      border-radius: 50%; opacity: 0.4;
+      animation: typing-dot 1.2s infinite;
+      &:nth-child(2) { animation-delay: 0.2s; }
+      &:nth-child(3) { animation-delay: 0.4s; }
+    }
+  }
+}
+
+// ─── Suggestions ──────────────────────────────────────────────────────────────
+.suggestions {
+  display: flex; gap: 8px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  background: #f5f6fa;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+.suggestion-chip {
+  flex-shrink: 0;
+  background: #fff;
+  border: 1.5px solid var(--ion-color-primary);
+  color: var(--ion-color-primary);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 12px; font-weight: 500;
+  white-space: nowrap; cursor: pointer;
+  transition: all 0.2s;
+  &:active { background: var(--ion-color-primary); color: #fff; }
+}
+
+// ─── Input Row ────────────────────────────────────────────────────────────────
+.chat-input-row {
+  display: flex; align-items: flex-end; gap: 8px;
+  padding: 10px 12px 20px;
+  background: #fff;
+  border-top: 1px solid #eee;
+  transition: background 0.3s;
+  &.listening-input { background: #f0fff4; }
+}
+
+.chat-input {
+  flex: 1;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 22px;
+  padding: 10px 16px;
+  font-size: 14px; resize: none; outline: none;
+  max-height: 100px; font-family: inherit; line-height: 1.4;
+  transition: border-color 0.2s;
+  &:focus   { border-color: var(--ion-color-primary); }
+  &:disabled { background: #f9f9f9; color: #999; }
+}
+
+// ─── Mic Button ───────────────────────────────────────────────────────────────
+.mic-btn {
+  position: relative;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: #f0f0f0;
+  color: #555;
+  border: none;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; cursor: pointer;
+  transition: all 0.3s;
+  ion-icon { font-size: 20px; z-index: 1; }
+
+  &.active {
+    background: #27ae60;
+    color: #fff;
+    box-shadow: 0 0 0 4px rgba(39,174,96,0.2);
+  }
+
+  &.processing {
+    background: #e67e22;
+    color: #fff;
+    animation: spin-gentle 1s linear infinite;
+  }
+
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  // Ripple rings while listening
+  .mic-ripple {
+    position: absolute; inset: 0; border-radius: 50%;
+    span {
+      position: absolute; inset: 0; border-radius: 50%;
+      border: 2px solid rgba(39, 174, 96, 0.5);
+      animation: mic-ripple 1.5s ease-out infinite;
+      &:nth-child(2) { animation-delay: 0.75s; }
+    }
+  }
+}
+
+// ─── Send Button ──────────────────────────────────────────────────────────────
+.send-btn {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--ion-color-primary);
+  color: #fff; border: none;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; cursor: pointer;
+  transition: all 0.2s;
+  ion-icon { font-size: 20px; }
+  &:disabled { background: #ccc; cursor: not-allowed; }
+  &:not(:disabled):active { transform: scale(0.92); }
+}
+
+// ─── Backdrop ─────────────────────────────────────────────────────────────────
+.chat-backdrop {
+  position: fixed; inset: 0; z-index: 998;
+  background: rgba(0,0,0,0.35);
+  animation: fadeIn 0.3s ease;
+}
+
+// ─── Animations ───────────────────────────────────────────────────────────────
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; } to { opacity: 1; }
+}
+@keyframes typing-dot {
+  0%, 60%, 100% { opacity: 0.4; transform: scale(1); }
+  30%            { opacity: 1;   transform: scale(1.3); }
+}
+@keyframes pulse-dot {
+  0%, 100% { transform: scale(1);   opacity: 1; }
+  50%       { transform: scale(1.4); opacity: 0.6; }
+}
+@keyframes pulse-badge {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.3); }
+}
+@keyframes fab-ring {
+  0%   { transform: scale(1);   opacity: 0.6; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+@keyframes mic-ripple {
+  0%   { transform: scale(1);   opacity: 0.6; }
+  100% { transform: scale(2);   opacity: 0; }
+}
+@keyframes mouth-bar {
+  from { transform: scaleY(0.4); }
+  to   { transform: scaleY(1.2); }
+}
+@keyframes avatar-pulse {
+  from { box-shadow: 0 0 0 0 rgba(255,255,255,0.3); }
+  to   { box-shadow: 0 0 0 10px rgba(255,255,255,0); }
+}
+@keyframes processing-slide {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+@keyframes spin-gentle {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}

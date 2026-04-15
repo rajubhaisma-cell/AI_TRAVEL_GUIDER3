@@ -1,0 +1,263 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>My Trip</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">My Trip</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <!-- ─── No Trip State ───────────────────────────────────────── -->
+  <div *ngIf="!trip" class="no-trip">
+    <ion-icon name="navigate-outline"></ion-icon>
+    <h2>No Active Trip</h2>
+    <p>Plan a trip to see your booking details here</p>
+    <ion-button (click)="goToPlanner()" expand="block" color="primary">
+      Plan a Trip
+    </ion-button>
+  </div>
+
+  <!-- ─── Active Trip ─────────────────────────────────────────── -->
+  <div *ngIf="trip" class="trip-container">
+
+    <!-- Status Badge + Destination -->
+    <ion-card class="destination-card">
+      <ion-card-content>
+        <div class="dest-header">
+          <div>
+            <ion-badge [color]="getStatusColor()">{{ getStatusLabel() }}</ion-badge>
+            <h1>{{ trip.destination }}</h1>
+            <p>
+              <ion-icon name="calendar-outline"></ion-icon>
+              {{ formatDate(trip.tripStartDate) }} → {{ formatDate(trip.tripEndDate) }}
+            </p>
+          </div>
+          <ion-icon name="location-outline" class="dest-icon"></ion-icon>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- ─── Countdown ───────────────────────────────────────── -->
+    <ion-card class="countdown-card" *ngIf="tripStatus !== 'completed'">
+      <ion-card-header>
+        <ion-card-title>{{ countdownLabel }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="countdown-grid">
+          <div class="countdown-block">
+            <span class="count-num">{{ countdown.days }}</span>
+            <span class="count-label">Days</span>
+          </div>
+          <div class="countdown-block">
+            <span class="count-num">{{ countdown.hours }}</span>
+            <span class="count-label">Hours</span>
+          </div>
+          <div class="countdown-block">
+            <span class="count-num">{{ countdown.minutes }}</span>
+            <span class="count-label">Mins</span>
+          </div>
+          <div class="countdown-block">
+            <span class="count-num">{{ countdown.seconds }}</span>
+            <span class="count-label">Secs</span>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- ─── Progress Bar ────────────────────────────────────── -->
+    <ion-card class="progress-card">
+      <ion-card-header>
+        <ion-card-title>Trip Progress</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-track">
+            <div
+              class="progress-bar-fill"
+              [style.width.%]="tripProgressPercent"
+              [class.complete]="tripProgressPercent === 100">
+            </div>
+          </div>
+          <span class="progress-label">{{ tripProgressPercent }}%</span>
+        </div>
+        <div class="progress-dates">
+          <span>{{ formatDate(trip.tripStartDate) }}</span>
+          <span>{{ formatDate(trip.tripEndDate) }}</span>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- ─── Transport Booking ───────────────────────────────── -->
+    <!-- ─── Departure Booking ───────────────────────────────── -->
+<ion-card class="booking-card" *ngIf="trip.departureTransport">
+  <ion-card-header>
+    <ion-card-title>
+      <ion-icon [name]="getTransportIcon(trip.departureTransport.type)"></ion-icon>
+      {{ trip.departureTransport.type | titlecase }} — Departure
+    </ion-card-title>
+  </ion-card-header>
+  <ion-card-content>
+    <div class="booking-row">
+      <span class="label">Booking ID</span>
+      <span class="value mono">{{ trip.departureTransport.bookingId }}</span>
+    </div>
+    <div class="booking-row">
+      <span class="label">Operator</span>
+      <span class="value">{{ trip.departureTransport.operator }}</span>
+    </div>
+    <div class="booking-row">
+      <span class="label">From → To</span>
+      <span class="value">{{ trip.departureTransport.from }} → {{ trip.departureTransport.to }}</span>
+    </div>
+    <div class="booking-row">
+      <span class="label">Date</span>
+      <span class="value">{{ formatDate(trip.departureTransport.journeyDate) }}</span>
+    </div>
+    <div class="booking-row">
+      <span class="label">Departure</span>
+      <span class="value">{{ trip.departureTransport.departureTime }}</span>
+    </div>
+    <div class="booking-row">
+      <span class="label">Arrival</span>
+      <span class="value">{{ trip.departureTransport.arrivalTime }}</span>
+    </div>
+    <div class="booking-row">
+      <span class="label">Seat(s)</span>
+      <span class="value">{{ trip.departureTransport.selectedSeat }}</span>
+    </div>
+    <div class="booking-row">
+      <span class="label">Passengers</span>
+      <span class="value">{{ trip.departureTransport.passengerCount ?? 1 }}</span>
+    </div>
+    <div class="booking-row">
+      <span class="label">Passenger</span>
+      <span class="value">{{ trip.departureTransport.passenger.name }}</span>
+    </div>
+    <div class="booking-row">
+      <span class="label">Amount Paid</span>
+      <span class="value success">₹{{ trip.departureTransport.amountPaid | number }}</span>
+    </div>
+    <ion-badge color="success">
+      <ion-icon name="checkmark-circle-outline"></ion-icon>
+      Confirmed
+    </ion-badge>
+  </ion-card-content>
+</ion-card>
+
+<!-- ─── Return Booking ────────────────────────────────────── -->
+<ion-card class="booking-card" *ngIf="trip.returnTransport">
+  <ion-card-header>
+    <ion-card-title>
+      <ion-icon [name]="getTransportIcon(trip.returnTransport.type)"></ion-icon>
+      {{ trip.returnTransport.type | titlecase }} — Return
+    </ion-card-title>
+  </ion-card-header>
+  <ion-card-content>
+    <div class="booking-row">
+      <span class="label">Booking ID</span>
+      <span class="value mono">{{ trip.returnTransport.bookingId }}</span>
+    </div>
+    <div class="booking-row">
+      <span class="label">Operator</span>
+      <span class="value">{{ trip.returnTransport.operator }}</span>
+    </div>
+    <div class="booking-row">
+      <span class="label">From → To</span>
+      <span class="value">{{ trip.returnTransport.from }} → {{ trip.returnTransport.to }}</span>
+    </div>
+    <div class="booking-row">
+      <span class="label">Date</span>
+      <span class="value">{{ formatDate(trip.returnTransport.journeyDate) }}</span>
+    </div>
+    <div class="booking-row">
+      <span class="label">Departure</span>
+      <span class="value">{{ trip.returnTransport.departureTime }}</span>
+    </div>
+    <div class="booking-row">
+      <span class="label">Arrival</span>
+      <span class="value">{{ trip.returnTransport.arrivalTime }}</span>
+    </div>
+    <div class="booking-row">
+      <span class="label">Seat(s)</span>
+      <span class="value">{{ trip.returnTransport.selectedSeat }}</span>
+    </div>
+    <div class="booking-row">
+      <span class="label">Passengers</span>
+      <span class="value">{{ trip.returnTransport.passengerCount ?? 1 }}</span>
+    </div>
+    <div class="booking-row">
+      <span class="label">Passenger</span>
+      <span class="value">{{ trip.returnTransport.passenger.name }}</span>
+    </div>
+    <div class="booking-row">
+      <span class="label">Amount Paid</span>
+      <span class="value success">₹{{ trip.returnTransport.amountPaid | number }}</span>
+    </div>
+    <ion-badge color="success">
+      <ion-icon name="checkmark-circle-outline"></ion-icon>
+      Confirmed
+    </ion-badge>
+  </ion-card-content>
+</ion-card>
+
+    <!-- ─── Hotel Booking ───────────────────────────────────── -->
+    <ion-card class="booking-card" *ngIf="trip.hotel">
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="bed-outline"></ion-icon>
+          Hotel Booking
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="booking-row">
+          <span class="label">Booking ID</span>
+          <span class="value mono">{{ trip.hotel.bookingId }}</span>
+        </div>
+        <div class="booking-row">
+          <span class="label">Hotel</span>
+          <span class="value">{{ trip.hotel.hotel }}</span>
+        </div>
+        <div class="booking-row">
+          <span class="label">Room</span>
+          <span class="value">{{ trip.hotel.room }}</span>
+        </div>
+        <div class="booking-row">
+          <span class="label">Check-in</span>
+          <span class="value">{{ formatDate(trip.hotel.checkIn) }}</span>
+        </div>
+        <div class="booking-row">
+          <span class="label">Check-out</span>
+          <span class="value">{{ formatDate(trip.hotel.checkOut) }}</span>
+        </div>
+        <div class="booking-row">
+          <span class="label">Nights</span>
+          <span class="value">{{ trip.hotel.nights }}</span>
+        </div>
+        <div class="booking-row">
+          <span class="label">Total Paid</span>
+          <span class="value success">₹{{ trip.hotel.totalAmount | number }}</span>
+        </div>
+        <ion-badge color="success">
+          <ion-icon name="checkmark-circle-outline"></ion-icon>
+          Confirmed
+        </ion-badge>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- ─── Clear Trip ───────────────────────────────────────── -->
+    <ion-button
+      expand="block"
+      fill="outline"
+      color="danger"
+      class="clear-btn"
+      (click)="clearTrip()">
+      <ion-icon name="refresh-outline" slot="start"></ion-icon>
+      Clear Trip
+    </ion-button>
+
+  </div>
+</ion-content>

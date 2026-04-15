@@ -1,0 +1,120 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-item lines="none" color="primary">
+      <ion-label>
+        Location
+        <p>
+          <ion-icon name="location"></ion-icon>
+          @if (!locationLoading) {
+            <ion-text>{{ currentLocation }}</ion-text>
+          }
+          @if (locationLoading) {
+            <ion-spinner name="dots" color="light"></ion-spinner>
+          }
+          <ion-button fill="clear" color="light" (click)="onLocationClick()">
+            <ion-icon slot="icon-only" name="chevron-down-outline"></ion-icon>
+          </ion-button>
+        </p>
+      </ion-label>
+
+      <ion-button slot="end" fill="clear" color="light">
+        <ion-icon slot="icon-only" name="cart"></ion-icon>
+      </ion-button>
+      <ion-button slot="end" fill="clear" color="light" class="notification">
+        <ion-icon slot="icon-only" name="notifications"></ion-icon>
+      </ion-button>
+    </ion-item>
+
+    <ion-row>
+      <ion-col size="10">
+        <ion-searchbar
+          debounce="500"
+          color="light"
+          inputmode="search"
+          class="srchBar"
+          mode="ios"
+          placeholder="Search places, packages, types..."
+          (ionInput)="onSearchInput($event)"
+          (ionClear)="onSearchClear()"
+          (ionBlur)="onSearchBlur()"
+          (ionFocus)="onSearchFocus()"
+        ></ion-searchbar>
+      </ion-col>
+      <ion-col size="2">
+        <ion-button color="light">
+          <ion-icon slot="icon-only" name="options" color="primary"></ion-icon>
+        </ion-button>
+      </ion-col>
+    </ion-row>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="container">
+
+    <!-- ── Search Dropdown ───────────────────────────────────────── -->
+    @if (showDropdown) {
+      <div class="search-dropdown">
+
+        @if (isSearching) {
+          <div class="search-state">
+            <ion-spinner name="dots" color="primary"></ion-spinner>
+            <p>Searching...</p>
+          </div>
+        }
+
+        @if (!isSearching && searchResults.length === 0) {
+          <div class="search-state empty">
+            <ion-icon name="search-outline" color="medium"></ion-icon>
+            <p>No results for <strong>"{{ searchQuery }}"</strong></p>
+            <span>Try a place name, package, city, or type</span>
+          </div>
+        }
+
+        @if (!isSearching && searchResults.length > 0) {
+          <p class="results-count">{{ searchResults.length }} result{{ searchResults.length > 1 ? 's' : '' }} found</p>
+
+          @for (result of searchResults; track result.package.id) {
+            <div class="search-result-item" (click)="navigateToPackage(result)">
+              <img [src]="result.place.image" [alt]="result.place.name" class="result-thumb" />
+
+              <div class="result-info">
+                <p class="result-place">{{ result.place.name }}</p>
+                <p class="result-package">{{ result.package.package_name }}</p>
+                <div class="result-meta">
+                  <span class="result-tag">{{ result.package.tag }}</span>
+                  <span class="result-duration">{{ result.package.duration }}</span>
+                </div>
+              </div>
+
+              <div class="result-price">
+                @if (result.package.cut_price) {
+                  <span class="cut-price">₹{{ result.package.cut_price }}</span>
+                }
+                <span class="price">₹{{ result.package.price_per_person }}</span>
+                <span class="per-label">/person</span>
+              </div>
+            </div>
+          }
+        }
+
+      </div>
+    }
+
+    <!-- ── Home Content ──────────────────────────────────────────── -->
+    @if (!showDropdown) {
+      <app-list-heading heading="Special Offers"></app-list-heading>
+      <app-banner></app-banner>
+      <app-categories></app-categories>
+      <app-list-heading heading="Popular Tour Places" buttonTitle="See All"></app-list-heading>
+      <div class="places-list">
+        @for (place of places; track place.id) {
+          <app-tourplace [place]="place"></app-tourplace>
+        }
+      </div>
+    }
+
+  </div>
+</ion-content>
+
+<app-chatbot></app-chatbot>

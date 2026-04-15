@@ -1,0 +1,71 @@
+// ─── Form Layout ─────────────────────────────────────────────────────────────
+
+.form-grid {
+  padding: 16px 12px;
+}
+
+.form-item {
+  margin-bottom: 4px;
+  border-radius: 10px;
+}
+
+// ─── Date Row ─────────────────────────────────────────────────────────────────
+
+.date-row {
+  align-items: center;
+}
+
+.date-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: var(--ion-color-primary);
+  font-weight: 700;
+  padding-top: 18px;
+}
+
+// ─── Date Error ───────────────────────────────────────────────────────────────
+
+.date-error {
+  display: block;
+  font-size: 0.82rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(var(--ion-color-danger-rgb), 0.08);
+}
+
+// ─── Days Badge ───────────────────────────────────────────────────────────────
+
+.days-badge {
+  display: inline-block;
+  background: rgba(var(--ion-color-primary-rgb), 0.1);
+  color: var(--ion-color-primary);
+  border-radius: 20px;
+  padding: 6px 18px;
+  font-size: 0.9rem;
+  margin: 4px 0 8px 0;
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.25);
+}
+
+// ─── Submit Button ────────────────────────────────────────────────────────────
+
+.plan-btn {
+  --border-radius: 12px;
+  height: 48px;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  margin-top: 8px;
+}
+
+.native-date-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: var(--ion-text-color);
+  padding: 8px 0;
+  cursor: pointer;
+}

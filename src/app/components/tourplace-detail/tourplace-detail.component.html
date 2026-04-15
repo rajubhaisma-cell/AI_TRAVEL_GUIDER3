@@ -1,0 +1,204 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="goBack()">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ place?.name }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear">
+        <ion-icon slot="icon-only" name="heart" color="danger"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [scrollY]="true">
+
+  <!-- Hero Image -->
+  <div class="hero">
+    <ion-img [src]="place?.image"></ion-img>
+    <div class="hero-overlay">
+      <ion-badge [color]="getTypeColor(place?.type!)" class="type-badge">
+        {{ place?.type | titlecase }}
+      </ion-badge>
+    </div>
+    <div class="rating-badge">
+      <ion-icon name="star" color="warning"></ion-icon>
+      <span>{{ place?.rating }}</span>
+    </div>
+  </div>
+
+  <div class="detail-content">
+
+    <h1>{{ place?.name }}</h1>
+
+    <!-- Quick Info -->
+    <div class="quick-info">
+      <div class="info-item">
+        <ion-icon name="location-outline" color="primary"></ion-icon>
+        <span>{{ place?.city }}, {{ place?.state }}</span>
+      </div>
+      <div class="info-item">
+        <ion-icon name="time-outline" color="primary"></ion-icon>
+        <span>{{ place?.duration }}</span>
+      </div>
+      <div class="info-item">
+        <ion-icon name="calendar-outline" color="primary"></ion-icon>
+        <span>Best: {{ place?.best_time_to_visit }}</span>
+      </div>
+      <div class="info-item">
+        <ion-icon name="open-outline" color="primary"></ion-icon>
+        <span>{{ place?.opening_hours }}</span>
+      </div>
+    </div>
+
+    <!-- Description -->
+    <div class="section">
+      <h3>About</h3>
+      <p class="description">{{ place?.description }}</p>
+    </div>
+
+    <!-- Packages List -->
+    <div class="section">
+      <h3>Choose a Package</h3>
+      <div class="packages-list">
+        @for(pkg of place?.packages; track pkg.id) {
+          <div
+            class="package-card"
+            [class.selected]="selectedPackage?.id === pkg.id"
+            (click)="selectPackage(pkg)">
+
+            <!-- Package Header -->
+            <div class="package-header">
+              <div class="package-title-row">
+                <span class="package-name">{{ pkg.package_name }}</span>
+                @if(pkg.tag) {
+                  <ion-badge [color]="getTagColor(pkg.tag)" class="tag-badge">
+                    {{ pkg.tag }}
+                  </ion-badge>
+                }
+              </div>
+              <div class="package-duration">
+                <ion-icon name="time-outline"></ion-icon>
+                <span>{{ pkg.duration }}</span>
+              </div>
+            </div>
+
+            <!-- Pricing Toggle (only show if package is selected) -->
+            @if(selectedPackage?.id === pkg.id) {
+              <div class="pricing-section">
+
+                <!-- Toggle Buttons -->
+                @if(pkg.price_per_group) {
+                  <div class="pricing-toggle">
+                    <button
+                      [class.active]="pricingMode === 'per_person'"
+                      (click)="setPricingMode('per_person')">
+                      Per Person
+                    </button>
+                    <button
+                      [class.active]="pricingMode === 'per_group'"
+                      (click)="setPricingMode('per_group')">
+                      Group of {{ pkg.group_size }}
+                    </button>
+                  </div>
+                }
+
+                <!-- Price Display -->
+                <div class="price-display">
+                  @if(pkg.cut_price) {
+                    <span class="cut-price">{{ currency }}{{ pkg.cut_price }}</span>
+                  }
+                  <span class="main-price">{{ currency }}{{ getActivePrice() }}</span>
+                  <span class="price-label">
+                    {{ pricingMode === 'per_group' ? 'per group' : 'per person' }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Hotel Info -->
+              <div class="hotel-card">
+                <div class="hotel-header">
+                  <ion-icon name="bed-outline" color="primary"></ion-icon>
+                  <span class="hotel-name">{{ pkg.hotel.name }}</span>
+                </div>
+                <div class="hotel-meta">
+                  <div class="hotel-stars">
+                    @for(star of getStarArray(pkg.hotel.stars); track $index) {
+                      <ion-icon name="star" color="warning"></ion-icon>
+                    }
+                  </div>
+                  <span class="room-type">{{ pkg.hotel.room_type }}</span>
+                </div>
+                <div class="meals">
+                  <ion-icon name="restaurant-outline" color="success"></ion-icon>
+                  <span>{{ pkg.hotel.meals_included.join(' & ') }} included</span>
+                </div>
+              </div>
+
+              <!-- Itinerary -->
+              <div class="itinerary-section">
+                <h4>Itinerary</h4>
+                @for(day of pkg.itinerary; track day.day) {
+                  <div class="day-card">
+                    <div class="day-header">
+                      <span class="day-number">Day {{ day.day }}</span>
+                      <span class="day-title">{{ day.title }}</span>
+                    </div>
+                    <div class="activities">
+                      @for(activity of day.activities; track $index) {
+                        <div class="activity-item">
+                          <ion-icon name="checkmark-done-outline" color="primary"></ion-icon>
+                          <span>{{ activity }}</span>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <!-- Inclusions & Exclusions -->
+              <div class="inc-exc-section">
+                <div class="inc-col">
+                  <h4>Included</h4>
+                  @for(item of pkg.inclusions; track $index) {
+                    <div class="inc-item">
+                      <ion-icon name="checkmark-circle-outline" color="success"></ion-icon>
+                      <span>{{ item }}</span>
+                    </div>
+                  }
+                </div>
+                <div class="exc-col">
+                  <h4>Excluded</h4>
+                  @for(item of pkg.exclusions; track $index) {
+                    <div class="exc-item">
+                      <ion-icon name="close-circle-outline" color="danger"></ion-icon>
+                      <span>{{ item }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+
+            }
+            <!-- End selected block -->
+
+          </div>
+        }
+      </div>
+    </div>
+
+  </div>
+</ion-content>
+
+<!-- Bottom Bar -->
+<div class="bottom-bar">
+  <div class="selected-price">
+    <span class="label">{{ selectedPackage?.package_name }}</span>
+    <span class="price">{{ currency }}{{ getActivePrice() }}</span>
+  </div>
+  <ion-button expand="block" class="book-btn">
+    Book Now
+  </ion-button>
+</div>

@@ -1,0 +1,171 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button></ion-back-button>
+    </ion-buttons>
+    <ion-title>Car Booking</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" size="small" (click)="resetBooking()">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="container">
+    <div class="ai-chat-container">
+      <h2>🚗 Car Rental Assistant</h2>
+      <p>Let me help you find the perfect ride</p>
+
+      <!-- Booking Summary Bar -->
+      <div class="booking-summary" *ngIf="searchParams.pickupCity || searchParams.dropoffCity">
+        <span class="summary-text">{{ getBookingSummary() }}</span>
+      </div>
+
+      <!-- Popular Routes (only at start) -->
+      <div class="popular-routes" *ngIf="currentStep === 'pickup' && messages.length === 1">
+        <span class="popular-label">🔥 Popular</span>
+        <div class="routes-scroll">
+          <button class="route-chip" *ngFor="let route of popularRoutes" (click)="quickSelect(route.from)">
+            {{ route.from }} → {{ route.to }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat Messages -->
+      <div class="messages" #messagesContainer>
+        <div *ngFor="let msg of messages" class="message" [ngClass]="msg.role">
+          <div class="bubble">{{ msg.content }}</div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div *ngIf="isLoading" class="message assistant">
+          <div class="bubble">
+            <div class="typing-indicator">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Car Result Cards -->
+      <div class="car-results" *ngIf="showResults && carResults.length > 0">
+        <h3>🚙 Available Cars</h3>
+        <ion-card *ngFor="let car of carResults" class="car-card" (click)="selectCar(car)">
+          <!-- Header: Car Model + Price -->
+          <ion-card-header>
+            <div class="car-header">
+              <div class="car-info">
+                <ion-icon name="car-sport-outline"></ion-icon>
+                <div>
+                  <ion-card-title>{{ car.brand }} {{ car.model }}</ion-card-title>
+                  <p class="car-type">{{ car.category }} • {{ car.fuelType }}</p>
+                </div>
+              </div>
+              <div class="price-tag">
+                <span class="price">₹{{ car.pricePerDay }}</span>
+                <span class="per-day">per day</span>
+              </div>
+            </div>
+          </ion-card-header>
+
+          <!-- Body: Car Details -->
+          <ion-card-content>
+            <div class="car-details">
+              <!-- Specifications -->
+              <div class="specs-info">
+                <div class="spec-item">
+                  <ion-icon name="people-outline"></ion-icon>
+                  <span>{{ car.seats }} Seats</span>
+                </div>
+                <div class="spec-item">
+                  <ion-icon name="bag-outline"></ion-icon>
+                  <span>{{ car.luggage }} Bags</span>
+                </div>
+                <div class="spec-item">
+                  <ion-icon name="speedometer-outline"></ion-icon>
+                  <span>{{ car.transmission }}</span>
+                </div>
+                <div class="spec-item">
+                  <ion-icon name="snow-outline"></ion-icon>
+                  <span>{{ car.ac ? 'AC' : 'Non-AC' }}</span>
+                </div>
+              </div>
+
+              <!-- Meta: Features -->
+              <div class="car-meta">
+                <ion-badge class="badge-feature" *ngFor="let feature of car.features.slice(0, 3)">
+                  {{ feature }}
+                </ion-badge>
+                <ion-badge class="badge-rating">
+                  ⭐ {{ car.rating }}
+                </ion-badge>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <!-- Booking Confirmation Card -->
+      <div class="booking-confirmation" *ngIf="bookingConfirmed">
+        <ion-card class="confirmation-card">
+          <ion-card-header>
+            <div class="confirmation-header">
+              <ion-icon name="checkmark-circle" class="success-icon"></ion-icon>
+              <ion-card-title>Booking Confirmed!</ion-card-title>
+            </div>
+          </ion-card-header>
+          <ion-card-content>
+            <div class="confirmation-details">
+              <div class="detail-row">
+                <span class="label">Reference:</span>
+                <span class="value reference">{{ bookingReference }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Car:</span>
+                <span class="value">{{ selectedCar?.brand }} {{ selectedCar?.model }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Pickup:</span>
+                <span class="value">{{ searchParams.pickupCity }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Date:</span>
+                <span class="value">{{ searchParams.pickupDate }}</span>
+              </div>
+              <div class="detail-row total">
+                <span class="label">Total:</span>
+                <span class="value">₹{{ selectedCar ? (selectedCar.pricePerDay * calculateDays()) : 0 }}</span>
+              </div>
+            </div>
+            <ion-button expand="block" (click)="resetBooking()" class="new-booking-btn">
+              <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+              New Booking
+            </ion-button>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <!-- Dynamic Suggestion Chips -->
+      <div class="suggestions" *ngIf="suggestions.length > 0 && !showResults">
+        <button class="suggestion-chip" *ngFor="let s of suggestions" (click)="quickSelect(s)">{{ s }}</button>
+      </div>
+
+      <!-- Input -->
+      <div class="input-section">
+        <ion-item lines="none">
+          <ion-input
+            [(ngModel)]="userMessage"
+            placeholder="Type here..."
+            (keyup.enter)="sendMessage()"
+            [disabled]="isLoading || showResults"
+          ></ion-input>
+          <ion-button slot="end" (click)="sendMessage()" [disabled]="!userMessage.trim() || isLoading || showResults">
+            <ion-icon name="send"></ion-icon>
+          </ion-button>
+        </ion-item>
+      </div>
+    </div>
+  </div>
+</ion-content>

@@ -1,0 +1,164 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title class="ion-text-center">
+      ✈️ Let's Plan Your Trip
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-grid class="form-grid">
+
+    <!-- ── Current Location ─────────────────────────────────────────── -->
+    <ion-row>
+      <ion-col size="12">
+        <ion-item fill="outline" mode="md" class="form-item">
+          <ion-icon name="airplane-outline" slot="start" color="primary"></ion-icon>
+          <ion-label position="stacked">Current Location</ion-label>
+          <ion-input
+            placeholder="Enter your current location"
+            [(ngModel)]="CurrentLocation">
+          </ion-input>
+        </ion-item>
+      </ion-col>
+    </ion-row>
+
+    <!-- ── Destination ──────────────────────────────────────────────── -->
+    <ion-row>
+      <ion-col size="12">
+        <ion-item fill="outline" mode="md" class="form-item">
+          <ion-icon name="airplane-outline" slot="start" color="primary"
+                    style="transform: rotate(90deg)">
+          </ion-icon>
+          <ion-label position="stacked">Destination</ion-label>
+          <ion-input
+            placeholder="Where do you want to go?"
+            [(ngModel)]="Destination">
+          </ion-input>
+        </ion-item>
+      </ion-col>
+    </ion-row>
+
+    <!-- ── Travel Dates ─────────────────────────────────────────────── -->
+    <ion-row class="date-row">
+
+      <!-- Start Date -->
+      <ion-col size="5.5">
+        <ion-item fill="outline" mode="md" class="form-item">
+          <ion-icon name="calendar-outline" slot="start" color="primary"></ion-icon>
+          <ion-label position="stacked">Start Date</ion-label>
+          <input type="date" class="native-date-input" [min]="todayISO" [(ngModel)]="StartDate" (change)="onDateChange()">
+        </ion-item>
+      </ion-col>
+
+      <!-- Arrow separator -->
+      <ion-col size="1" class="date-arrow">
+        <span>→</span>
+      </ion-col>
+
+      <!-- End Date -->
+      <ion-col size="5.5">
+        <ion-item fill="outline" mode="md" class="form-item">
+          <ion-icon name="calendar-outline" slot="start" color="primary"></ion-icon>
+          <ion-label position="stacked">End Date</ion-label>
+          <input type="date" class="native-date-input" [min]="StartDate || todayISO" [(ngModel)]="EndDate"
+            (change)="onDateChange()">
+        </ion-item>
+      </ion-col>
+
+    </ion-row>
+
+    <!-- ── Date Validation Error ─────────────────────────────────────── -->
+    <ion-row *ngIf="DateError">
+      <ion-col size="12">
+        <ion-note color="danger" class="date-error">
+          ⚠️ {{ DateError }}
+        </ion-note>
+      </ion-col>
+    </ion-row>
+
+    <!-- ── Days Badge (auto-calculated) ─────────────────────────────── -->
+    <ion-row *ngIf="Days > 0 && !DateError">
+      <ion-col size="12" class="ion-text-center">
+        <div class="days-badge">
+          🗓️ <strong>{{ Days }}-Day Trip</strong> planned
+        </div>
+      </ion-col>
+    </ion-row>
+
+    <!-- ── Budget ────────────────────────────────────────────────────── -->
+    <ion-row>
+      <ion-col size="12">
+        <ion-item fill="outline" mode="md" class="form-item">
+          <ion-icon name="logo-usd" slot="start" color="primary"></ion-icon>
+          <ion-label position="stacked">Budget (₹)</ion-label>
+          <ion-input
+            type="number"
+            placeholder="Enter your total budget"
+            [(ngModel)]="Budget">
+          </ion-input>
+        </ion-item>
+      </ion-col>
+    </ion-row>
+
+    <!-- ── Travel Style ──────────────────────────────────────────────── -->
+    <ion-row>
+      <ion-col size="12">
+        <ion-item fill="outline" mode="md" class="form-item">
+          <ion-icon name="person-outline" slot="start" color="primary"></ion-icon>
+          <ion-label position="stacked">Travel Style</ion-label>
+          <ion-select
+            placeholder="Select travel style"
+            [(ngModel)]="TravelStyle"
+            interface="popover">
+            <ion-select-option value="Solo">🧍 Solo</ion-select-option>
+            <ion-select-option value="Couple">👫 Couple</ion-select-option>
+            <ion-select-option value="Group">👨‍👩‍👧‍👦 Group</ion-select-option>
+            <ion-select-option value="Family">🏠 Family</ion-select-option>
+          </ion-select>
+        </ion-item>
+      </ion-col>
+    </ion-row>
+
+    <!-- ── Interests ─────────────────────────────────────────────────── -->
+    <ion-row>
+      <ion-col size="12">
+        <ion-item fill="outline" mode="md" class="form-item">
+          <ion-icon name="heart-outline" slot="start" color="primary"></ion-icon>
+          <ion-label position="stacked">Interests</ion-label>
+          <ion-input
+            placeholder="e.g. Adventure, History, Pilgrims"
+            [(ngModel)]="Intrests">
+          </ion-input>
+        </ion-item>
+      </ion-col>
+    </ion-row>
+
+    <!-- ── Submit Button ─────────────────────────────────────────────── -->
+   <ion-row class="ion-margin-top">
+  <ion-col size="12">
+    <ion-button
+      expand="block"
+      (click)="fetchPosts()"
+      [disabled]="Days <= 0 || !!DateError || !Destination || !CurrentLocation || isLoading"
+      class="plan-btn">
+ 
+      <!-- Normal state -->
+      <ng-container *ngIf="!isLoading">
+        <ion-icon name="sparkles-outline" slot="start"></ion-icon>
+        Plan My Trip
+      </ng-container>
+ 
+      <!-- Loading state -->
+      <ng-container *ngIf="isLoading">
+        <ion-spinner name="crescent" slot="start"></ion-spinner>
+        &nbsp; AI is planning your trip...
+      </ng-container>
+ 
+    </ion-button>
+  </ion-col>
+</ion-row>
+ 
+
+  </ion-grid>
+</ion-content>

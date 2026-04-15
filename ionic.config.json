@@ -1,0 +1,7 @@
+{
+  "name": "First",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

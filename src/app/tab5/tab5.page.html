@@ -1,0 +1,272 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>✈️ Community</ion-title>
+    <ion-buttons slot="end">
+      <ion-button>
+        <ion-icon slot="icon-only" name="search-outline"></ion-icon>
+      </ion-button>
+      <ion-button>
+        <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <ion-toolbar>
+    <ion-segment [(ngModel)]="selectedSegment" (ionChange)="onSegmentChange($event)">
+      <ion-segment-button value="feed">
+        <ion-label>Feed</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="trending">
+        <ion-label>Trending</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="qa">
+        <ion-label>Q&amp;A</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="saved">
+        <ion-label>Saved</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+  <!-- ── Stories Row ── -->
+  <div class="stories-scroll">
+
+    <!-- Add Your Story (always visible) -->
+    <div class="story-item">
+      <div class="story-add-ring">
+        <ion-icon name="add-outline"></ion-icon>
+      </div>
+      <ion-label class="story-name">Your Story</ion-label>
+    </div>
+
+    <!-- Skeleton while loading -->
+    <ng-container *ngIf="storiesLoading">
+      <div class="story-item" *ngFor="let s of skeletonItems">
+        <ion-skeleton-text class="story-ring-skeleton" animated></ion-skeleton-text>
+        <ion-skeleton-text class="story-label-skeleton" animated></ion-skeleton-text>
+      </div>
+    </ng-container>
+
+    <!-- Real stories from API -->
+    <div class="story-item" *ngFor="let story of stories">
+      <div class="story-ring">
+        <ion-avatar class="story-avatar">
+          <img [src]="story.photoURL" [alt]="story.userName" />
+        </ion-avatar>
+      </div>
+      <ion-label class="story-name">{{ story.userName }}</ion-label>
+    </div>
+
+  </div>
+
+  <!-- ════════════ FEED TAB ════════════ -->
+  <div *ngIf="selectedSegment === 'feed'">
+
+    <!-- Skeleton while loading -->
+    <ng-container *ngIf="feedLoading">
+      <ion-card *ngFor="let s of skeletonItems" class="post-card">
+        <ion-item lines="none">
+          <ion-avatar slot="start">
+            <ion-skeleton-text animated></ion-skeleton-text>
+          </ion-avatar>
+          <ion-label>
+            <ion-skeleton-text animated style="width: 50%"></ion-skeleton-text>
+            <ion-skeleton-text animated style="width: 35%"></ion-skeleton-text>
+          </ion-label>
+        </ion-item>
+        <ion-skeleton-text class="post-image-skeleton" animated></ion-skeleton-text>
+        <ion-card-content>
+          <ion-skeleton-text animated style="width: 100%"></ion-skeleton-text>
+          <ion-skeleton-text animated style="width: 80%"></ion-skeleton-text>
+        </ion-card-content>
+      </ion-card>
+    </ng-container>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="!feedLoading && posts.length === 0">
+      <ion-icon name="airplane-outline" class="empty-icon"></ion-icon>
+      <h3>No Posts Yet</h3>
+      <p>Be the first to share your travel experience with the community!</p>
+    </div>
+
+    <!-- Post Cards from API -->
+    <ion-card class="post-card" *ngFor="let post of posts">
+      <ion-item lines="none" class="post-header">
+        <ion-avatar slot="start">
+          <img [src]="post.userPhoto" [alt]="post.userName" />
+        </ion-avatar>
+        <ion-label>
+          <h3>{{ post.userName }}</h3>
+          <p>{{ post.timeAgo }} · {{ post.tripDays }} day trip</p>
+        </ion-label>
+        <ion-chip slot="end" color="primary" outline>
+          📍 {{ post.destination }}
+        </ion-chip>
+      </ion-item>
+
+      <!-- Trip Photo -->
+      <div class="post-image">
+        <img [src]="post.imageURL" [alt]="post.destination" />
+        <div class="post-image-overlay">
+          <ion-chip class="trip-badge">₹{{ post.budget }} · {{ post.tripDays }} Days</ion-chip>
+          <ion-chip color="warning">⭐ {{ post.rating }}</ion-chip>
+        </div>
+      </div>
+
+      <ion-card-content>
+        <p class="post-caption">{{ post.caption }}</p>
+        <div class="post-tags">
+          <ion-chip *ngFor="let tag of post.tags" color="primary" outline size="small">
+            {{ tag }}
+          </ion-chip>
+        </div>
+      </ion-card-content>
+
+      <!-- Actions -->
+      <div class="post-actions">
+        <ion-button fill="clear" size="small" (click)="onLike(post)" [color]="post.liked ? 'danger' : 'medium'">
+          <ion-icon slot="start" [name]="post.liked ? 'heart' : 'heart-outline'"></ion-icon>
+          {{ post.likesCount }}
+        </ion-button>
+        <ion-button fill="clear" size="small" color="medium">
+          <ion-icon slot="start" name="chatbubble-outline"></ion-icon>
+          {{ post.commentsCount }}
+        </ion-button>
+        <ion-button fill="clear" size="small" (click)="onSave(post)" [color]="post.saved ? 'primary' : 'medium'">
+          <ion-icon slot="start" name="bookmark-outline"></ion-icon>
+          Save
+        </ion-button>
+        <ion-button fill="clear" size="small" color="primary">
+          <ion-icon slot="start" name="airplane-outline"></ion-icon>
+          Plan
+        </ion-button>
+      </div>
+    </ion-card>
+
+  </div>
+
+  <!-- ════════════ TRENDING TAB ════════════ -->
+  <div *ngIf="selectedSegment === 'trending'">
+
+    <!-- Skeleton -->
+    <ng-container *ngIf="trendingLoading">
+      <ion-item *ngFor="let s of skeletonItems">
+        <ion-skeleton-text animated style="width: 30px; height: 30px" slot="start"></ion-skeleton-text>
+        <ion-label>
+          <ion-skeleton-text animated style="width: 55%"></ion-skeleton-text>
+          <ion-skeleton-text animated style="width: 40%"></ion-skeleton-text>
+        </ion-label>
+      </ion-item>
+    </ng-container>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="!trendingLoading && trendingDestinations.length === 0">
+      <ion-icon name="flame-outline" class="empty-icon"></ion-icon>
+      <h3>Trending Coming Soon</h3>
+      <p>Once users start travelling, top destinations will appear here automatically.</p>
+    </div>
+
+    <!-- Trending List from API -->
+    <ion-list *ngIf="!trendingLoading && trendingDestinations.length > 0">
+      <ion-item *ngFor="let dest of trendingDestinations; let i = index" class="trend-item">
+        <ion-label slot="start" class="trend-rank">#{{ i + 1 }}</ion-label>
+        <ion-label>
+          <h3>{{ dest.name }}</h3>
+          <p>{{ dest.travellerCount }} travellers · {{ dest.season }}</p>
+        </ion-label>
+        <ion-badge slot="end" color="primary">{{ dest.badge }}</ion-badge>
+      </ion-item>
+    </ion-list>
+
+  </div>
+
+  <!-- ════════════ Q&A TAB ════════════ -->
+  <div *ngIf="selectedSegment === 'qa'">
+
+    <!-- Skeleton -->
+    <ng-container *ngIf="qaLoading">
+      <ion-card *ngFor="let s of skeletonItems">
+        <ion-card-content>
+          <ion-skeleton-text animated style="width: 90%"></ion-skeleton-text>
+          <ion-skeleton-text animated style="width: 70%"></ion-skeleton-text>
+        </ion-card-content>
+      </ion-card>
+    </ng-container>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="!qaLoading && questions.length === 0">
+      <ion-icon name="help-circle-outline" class="empty-icon"></ion-icon>
+      <h3>No Questions Yet</h3>
+      <p>Ask the community anything about your next trip — tips, costs, routes & more!</p>
+      <ion-button color="primary" (click)="onAskQuestion()">Ask a Question</ion-button>
+    </div>
+
+    <!-- Q&A Cards from API -->
+    <ion-card class="qa-card" *ngFor="let q of questions">
+      <ion-card-header>
+        <ion-card-title class="qa-title">{{ q.question }}</ion-card-title>
+        <ion-card-subtitle>{{ q.body }}</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="qa-meta">
+          <ion-text color="medium"><small>Asked by {{ q.askedBy }}</small></ion-text>
+          <ion-chip color="primary" outline size="small">
+            <ion-icon name="chatbubble-outline"></ion-icon>
+            {{ q.answersCount }} answers
+          </ion-chip>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+  </div>
+
+  <!-- ════════════ SAVED TAB ════════════ -->
+  <div *ngIf="selectedSegment === 'saved'">
+
+    <!-- Skeleton -->
+    <ng-container *ngIf="savedLoading">
+      <ion-item *ngFor="let s of skeletonItems">
+        <ion-skeleton-text slot="start" animated style="width:80px; height:80px; border-radius:12px"></ion-skeleton-text>
+        <ion-label>
+          <ion-skeleton-text animated style="width: 55%"></ion-skeleton-text>
+          <ion-skeleton-text animated style="width: 40%"></ion-skeleton-text>
+        </ion-label>
+      </ion-item>
+    </ng-container>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="!savedLoading && savedPosts.length === 0">
+      <ion-icon name="bookmark-outline" class="empty-icon"></ion-icon>
+      <h3>No Saved Posts</h3>
+      <p>Save trip posts from the feed to revisit them anytime for inspiration.</p>
+    </div>
+
+    <!-- Saved Cards from API -->
+    <ion-card class="saved-card" *ngFor="let post of savedPosts">
+      <ion-item lines="none">
+        <div slot="start" class="saved-thumb">
+          <img [src]="post.imageURL" [alt]="post.destination" />
+        </div>
+        <ion-label>
+          <h3>{{ post.title }}</h3>
+          <p>₹{{ post.budget }} · {{ post.tripDays }} Days · ⭐ {{ post.rating }}</p>
+          <div class="post-tags">
+            <ion-chip *ngFor="let tag of post.tags" color="primary" outline size="small">{{ tag }}</ion-chip>
+          </div>
+        </ion-label>
+      </ion-item>
+    </ion-card>
+
+  </div>
+
+  <!-- FAB — Share Trip -->
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button color="primary" (click)="onShareTrip()">
+      <ion-icon name="add-outline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+
+</ion-content>

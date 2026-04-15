@@ -1,0 +1,482 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/transportation" color="light"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Find Accommodation</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="goToItinerary()">
+        <ion-icon slot="icon-only" name="calendar-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+
+  <!-- ── Booking Summary Card ─────────────────────────────────────────────── -->
+  <ion-card class="summary-card">
+    <ion-card-content>
+      <div class="booking-summary">
+        <div class="summary-item">
+          <ion-icon name="location-outline"></ion-icon>
+          <div>
+            <strong>{{ destination }}</strong>
+            <p>Destination</p>
+          </div>
+        </div>
+        <div class="summary-item">
+          <ion-icon name="calendar-outline"></ion-icon>
+          <div>
+            <strong>{{ nights }} Night{{ nights > 1 ? 's' : '' }}</strong>
+            <p>{{ checkIn }} → {{ checkOut }}</p>
+          </div>
+        </div>
+        <div class="summary-item">
+          <ion-icon name="people-outline"></ion-icon>
+          <div>
+            <strong>{{ getTravelerLabel() }}</strong>
+            <p>Traveler Type</p>
+          </div>
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- ── Day-wise Hotel Recommendations ───────────────────────────────────── -->
+
+  <!-- Loading state -->
+  <div *ngIf="dayHotelsLoading" class="loading-state">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Finding hotels near your itinerary...</p>
+  </div>
+
+  <!-- Main day-wise section -->
+  <div *ngIf="!dayHotelsLoading && dayHotels.length > 0" class="day-hotels-section">
+
+    <div class="section-heading">
+      <h2>🏨 Hotels by Day</h2>
+      <p>Recommended stays near each day's location</p>
+    </div>
+
+    <!-- Day Tabs — FIXED: read from day_checkpoint -->
+    <div class="day-tabs-scroll">
+      <div class="day-tabs">
+        <button
+          *ngFor="let day of dayHotels; let i = index"
+          class="day-tab-btn"
+          [class.active]="activeDayIndex === i"
+          [class.booked]="isDayBooked(day.day)"
+          (click)="setActiveDay(i)">
+          <span class="day-tab-num">Day {{ day.day }}</span>
+          <span class="day-tab-area">{{ day.day_checkpoint?.area_zone || day.day_checkpoint?.name }}</span>
+          <span *ngIf="isDayBooked(day.day)" class="day-booked-dot">✓</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Day Panel — FIXED: uses flattened getter -->
+    <div *ngIf="activeDayData" class="active-day-panel">
+
+      <!-- Day Header -->
+      <div class="day-panel-header">
+        <div class="day-panel-title">
+          <span class="day-badge">Day {{ activeDayData.day }}</span>
+          <h3>{{ activeDayData.title }}</h3>
+        </div>
+        <div class="day-checkpoint-info">
+          <ion-icon name="location-outline"></ion-icon>
+          <span>{{ activeDayData.checkpoint_name }} · {{ activeDayData.area_zone }}</span>
+        </div>
+      </div>
+
+      <!-- Hotel Cards -->
+      <div class="day-hotel-cards">
+
+        <div
+          *ngFor="let hotel of activeDayData.hotels"
+          class="day-hotel-card"
+          [class.selected]="isHotelSelectedForDay(activeDayData.day, hotel)">
+
+          <!-- Selected Ribbon -->
+          <div *ngIf="isHotelSelectedForDay(activeDayData.day, hotel)" class="selected-ribbon">
+            ✓ Booked
+          </div>
+
+          <!-- Hotel Header -->
+          <div class="day-hotel-header">
+            <div class="day-hotel-name-row">
+              <h4>{{ hotel.name }}</h4>
+              <ion-badge [color]="getHotelTypeColor(hotel.type)">
+                {{ hotel.type | titlecase }}
+              </ion-badge>
+            </div>
+            <div class="day-hotel-rating">
+              <span class="stars">{{ getRatingStars(hotel.rating) }}</span>
+              <span class="rating-num">{{ hotel.rating }}</span>
+            </div>
+          </div>
+
+          <!-- Address -->
+          <div class="day-hotel-address">
+            <ion-icon name="location-outline"></ion-icon>
+            <span>{{ hotel.address }}</span>
+          </div>
+
+          <!-- Amenities -->
+          <div class="day-hotel-amenities">
+            <span *ngFor="let a of hotel.amenities" class="amenity-pill">{{ a }}</span>
+          </div>
+
+          <!-- Footer — FIXED: price per night added, phone/website removed (dummy data) -->
+          <div class="day-hotel-footer">
+            <div class="day-hotel-price">
+              <span class="price-amount">{{ formatPrice(hotel.price_per_night) }}</span>
+              <span class="price-label">/night</span>
+            </div>
+            <div class="day-hotel-actions">
+              <button
+                class="select-hotel-btn"
+                [class.selected]="isHotelSelectedForDay(activeDayData.day, hotel)"
+                (click)="openBookingForDayHotel(hotel, activeDayData.day)">
+                {{ isHotelSelectedForDay(activeDayData.day, hotel) ? '✓ Booked' : 'Book Now' }}
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="activeDayData.hotels.length === 0" class="day-empty">
+          <ion-icon name="bed-outline"></ion-icon>
+          <p>No hotels found near {{ activeDayData.area_zone }}.</p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Progress Summary -->
+    <div class="booking-progress-card" *ngIf="dayHotels.length > 0">
+      <div class="progress-info">
+        <span>{{ getBookedDaysCount() }} of {{ dayHotels.length }} days booked</span>
+        <span class="progress-fraction">{{ getBookedDaysCount() }}/{{ dayHotels.length }}</span>
+      </div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill"
+          [style.width.%]="(getBookedDaysCount() / dayHotels.length) * 100">
+        </div>
+      </div>
+    </div>
+
+    <!-- Continue Button -->
+    <div class="continue-section">
+      <ion-button
+        expand="block"
+        size="large"
+       
+        (click)="goToItinerary()">
+        Continue to Itinerary
+        <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
+      </ion-button>
+      <p class="continue-hint" *ngIf="getBookedDaysCount() < dayHotels.length">
+        Book hotels for all {{ dayHotels.length }} days to continue
+      </p>
+    </div>
+
+  </div>
+
+  <!-- No itinerary days available -->
+  <div *ngIf="!dayHotelsLoading && dayHotels.length === 0" class="empty-itinerary">
+    <ion-icon name="bed-outline"></ion-icon>
+    <p>No itinerary found. Please go back and plan your trip first.</p>
+    <ion-button fill="clear" (click)="goToItinerary()">Go Back</ion-button>
+  </div>
+
+</ion-content>
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!--  BOOKING MODAL                                                             -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+
+<ion-modal
+  [isOpen]="isBookingModalOpen"
+  (didDismiss)="closeBooking()"
+  [breakpoints]="[0, 0.92]"
+  [initialBreakpoint]="0.92"
+  handle="true">
+
+  <ng-template>
+
+    <ion-header>
+      <ion-toolbar>
+        <div class="step-progress" slot="start">
+          <div class="step-dot" [class.active]="bookingStep >= 1" [class.done]="bookingStep > 1">
+            <span>{{ bookingStep > 1 ? '✓' : '1' }}</span>
+          </div>
+          <div class="step-line" [class.done]="bookingStep > 1"></div>
+          <div class="step-dot" [class.active]="bookingStep >= 2" [class.done]="bookingStep > 2">
+            <span>{{ bookingStep > 2 ? '✓' : '2' }}</span>
+          </div>
+          <div class="step-line" [class.done]="bookingStep > 2"></div>
+          <div class="step-dot" [class.active]="bookingStep >= 3" [class.done]="bookingStep > 3">
+            <span>{{ bookingStep > 3 ? '✓' : '3' }}</span>
+          </div>
+          <div class="step-line" [class.done]="bookingStep > 3"></div>
+          <div class="step-dot" [class.active]="bookingStep === 4">
+            <span>{{ bookingStep === 4 ? '✓' : '4' }}</span>
+          </div>
+        </div>
+        <ion-button slot="end" fill="clear" (click)="closeBooking()" *ngIf="bookingStep !== 4">
+          <ion-icon name="close-outline"></ion-icon>
+        </ion-button>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="modal-body">
+
+      <!-- ── STEP 1: Select Room ─────────────────────────────────────────── -->
+      <div *ngIf="bookingStep === 1" class="step-content">
+
+        <div class="step-header">
+          <h2>Select Room</h2>
+          <p>{{ selectedHotel?.name }} · For {{ getTravelerLabel() }}</p>
+        </div>
+
+        <div class="room-list">
+          <div *ngFor="let room of availableRoomsForHotel"
+            class="room-card"
+            [class.selected]="selectedRoom?.id === room.id"
+            (click)="selectRoom(room)">
+
+            <div class="room-top">
+              <div class="room-info">
+                <h3>{{ room.type }}</h3>
+                <p>🛏 {{ room.bed_type }} &nbsp;·&nbsp; {{ room.size_sqft }}sqft &nbsp;·&nbsp; Up to {{ room.capacity }} guests</p>
+              </div>
+              <div class="room-price-block">
+                <span class="room-price">{{ formatPrice(room.price_per_night) }}</span>
+                <span class="per-night">/night</span>
+              </div>
+            </div>
+
+            <div class="room-amenity-tags">
+              <span *ngFor="let a of room.amenities" class="r-tag">{{ a }}</span>
+            </div>
+
+            <div class="room-selected-footer" *ngIf="selectedRoom?.id === room.id">
+              <span>Total for {{ bookingNights }} night{{ bookingNights > 1 ? 's' : '' }}</span>
+              <strong>{{ formatPrice(room.price_per_night * bookingNights) }}</strong>
+            </div>
+
+            <div class="selected-badge" *ngIf="selectedRoom?.id === room.id">
+              <ion-icon name="checkmark-circle-outline"></ion-icon> Selected
+            </div>
+
+          </div>
+
+          <div *ngIf="availableRoomsForHotel.length === 0" class="empty-state">
+            <ion-icon name="bed-outline"></ion-icon>
+            <p>No rooms available for {{ getTravelerLabel() }}.</p>
+          </div>
+        </div>
+
+        <div class="step-footer">
+          <ion-button expand="block" [disabled]="!selectedRoom" (click)="nextStep()">
+            Continue to Summary <ion-icon slot="end" name="chevron-forward-outline"></ion-icon>
+          </ion-button>
+        </div>
+
+      </div>
+
+      <!-- ── STEP 2: Summary ────────────────────────────────────────────── -->
+      <div *ngIf="bookingStep === 2" class="step-content">
+
+        <div class="step-header">
+          <h2>Booking Summary</h2>
+          <p>Review your booking</p>
+        </div>
+
+        <div class="info-card">
+          <div class="info-row">
+            <ion-icon name="home-outline"></ion-icon>
+            <div><span>Hotel</span><strong>{{ selectedHotel?.name }}</strong></div>
+          </div>
+          <div class="info-row">
+            <ion-icon name="bed-outline"></ion-icon>
+            <div><span>Room</span><strong>{{ selectedRoom?.type }} · {{ selectedRoom?.bed_type }}</strong></div>
+          </div>
+          <div class="info-row">
+            <ion-icon name="people-outline"></ion-icon>
+            <div><span>Guests</span><strong>{{ getTravelerLabel() }} · Up to {{ selectedRoom?.capacity }} people</strong></div>
+          </div>
+          <div class="info-row">
+            <ion-icon name="calendar-outline"></ion-icon>
+            <div><span>Check-in</span><strong>{{ checkIn }}</strong></div>
+          </div>
+          <div class="info-row">
+            <ion-icon name="calendar-outline"></ion-icon>
+            <div><span>Check-out</span><strong>{{ checkOut }}</strong></div>
+          </div>
+
+          <div class="price-break">
+            <div class="price-row">
+              <span>{{ formatPrice(selectedRoom?.price_per_night || 0) }} × {{ bookingNights }} night{{ bookingNights > 1 ? 's' : '' }}</span>
+              <span>{{ formatPrice(bookingTotal) }}</span>
+            </div>
+            <div class="price-row tax">
+              <span>Taxes & Fees (12%)</span>
+              <span>{{ formatPrice(bookingTotal * 0.12) }}</span>
+            </div>
+            <div class="price-row grand-total">
+              <span>Total Amount</span>
+              <span>{{ formatPrice(bookingTotal * 1.12) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-footer two-btn">
+          <ion-button fill="outline" (click)="goToStep(1)">Back</ion-button>
+          <ion-button (click)="nextStep()">
+            Pay Now <ion-icon slot="end" name="chevron-forward-outline"></ion-icon>
+          </ion-button>
+        </div>
+
+      </div>
+
+      <!-- ── STEP 3: Payment ────────────────────────────────────────────── -->
+      <div *ngIf="bookingStep === 3" class="step-content">
+
+        <div class="step-header">
+          <h2>Payment</h2>
+          <p>Amount: <strong>{{ formatPrice(bookingTotal * 1.12) }}</strong></p>
+        </div>
+
+        <div class="pay-tabs">
+          <button class="pay-tab" [class.active]="paymentMethod === 'upi'"         (click)="paymentMethod = 'upi'">
+            <ion-icon name="phone-portrait-outline"></ion-icon><span>UPI</span>
+          </button>
+          <button class="pay-tab" [class.active]="paymentMethod === 'debit_card'"  (click)="paymentMethod = 'debit_card'">
+            <ion-icon name="card-outline"></ion-icon><span>Debit</span>
+          </button>
+          <button class="pay-tab" [class.active]="paymentMethod === 'credit_card'" (click)="paymentMethod = 'credit_card'">
+            <ion-icon name="card-outline"></ion-icon><span>Credit</span>
+          </button>
+          <button class="pay-tab" [class.active]="paymentMethod === 'net_banking'" (click)="paymentMethod = 'net_banking'">
+            <ion-icon name="globe-outline"></ion-icon><span>NetBanking</span>
+          </button>
+        </div>
+
+        <!-- UPI -->
+        <div *ngIf="paymentMethod === 'upi'" class="pay-form">
+          <div class="upi-apps">
+            <span class="upi-app">GPay</span>
+            <span class="upi-app">PhonePe</span>
+            <span class="upi-app">Paytm</span>
+            <span class="upi-app">BHIM</span>
+          </div>
+          <div class="field">
+            <label>UPI ID</label>
+            <input type="text" [(ngModel)]="upiId" placeholder="yourname@upi" class="pay-input" />
+            <span class="field-error" *ngIf="upiId && !upiId.includes('@')">Enter a valid UPI ID</span>
+          </div>
+        </div>
+
+        <!-- Debit / Credit Card -->
+        <div *ngIf="paymentMethod === 'debit_card' || paymentMethod === 'credit_card'" class="pay-form">
+          <div class="card-preview">
+            <div class="card-chip"></div>
+            <div class="card-number-display">
+              {{ cardNumber ? (cardNumber | slice:0:4)+' '+(cardNumber | slice:4:8)+' '+(cardNumber | slice:8:12)+' '+(cardNumber | slice:12:16) : '**** **** **** ****' }}
+            </div>
+            <div class="card-footer-row">
+              <span>{{ cardHolder || 'CARD HOLDER' }}</span>
+              <span>{{ expiryMonth || 'MM' }}/{{ expiryYear?.slice(-2) || 'YY' }}</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Card Number</label>
+            <input type="tel" [(ngModel)]="cardNumber" (input)="formatCardNumber($event)" placeholder="1234 5678 9012 3456" maxlength="16" class="pay-input" />
+          </div>
+          <div class="field">
+            <label>Card Holder Name</label>
+            <input type="text" [(ngModel)]="cardHolder" placeholder="As on card" class="pay-input" />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Month</label>
+              <select [(ngModel)]="expiryMonth" class="pay-select">
+                <option value="">MM</option>
+                <option *ngFor="let m of months" [value]="m">{{ m }}</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Year</label>
+              <select [(ngModel)]="expiryYear" class="pay-select">
+                <option value="">YYYY</option>
+                <option *ngFor="let y of years" [value]="y">{{ y }}</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>CVV</label>
+              <input type="password" [(ngModel)]="cvv" maxlength="3" placeholder="•••" class="pay-input" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Net Banking -->
+        <div *ngIf="paymentMethod === 'net_banking'" class="pay-form">
+          <div class="bank-grid">
+            <button *ngFor="let bank of banks"
+              class="bank-btn"
+              [class.active]="selectedBank === bank"
+              (click)="selectedBank = bank">
+              {{ bank }}
+            </button>
+          </div>
+        </div>
+
+        <div class="secure-note">
+          <ion-icon name="shield-checkmark-outline"></ion-icon>
+          256-bit SSL Secured Payment
+        </div>
+
+        <div class="step-footer two-btn">
+          <ion-button fill="outline" (click)="goToStep(2)">Back</ion-button>
+          <ion-button [disabled]="!paymentValid || paymentProcessing" (click)="confirmPayment()">
+            <ion-spinner *ngIf="paymentProcessing" name="crescent" slot="start"></ion-spinner>
+            {{ paymentProcessing ? 'Processing...' : 'Pay ' + formatPrice(bookingTotal * 1.12) }}
+          </ion-button>
+        </div>
+
+      </div>
+
+      <!-- ── STEP 4: Confirmation ───────────────────────────────────────── -->
+      <div *ngIf="bookingStep === 4 && bookingConfirmation" class="step-content confirm-step">
+
+        <div class="confirm-icon">✅</div>
+        <h2>Booking Confirmed!</h2>
+        <p class="booking-id-text">Booking ID: <strong>{{ bookingConfirmation.bookingId }}</strong></p>
+
+        <div class="info-card">
+          <div class="confirm-row"><span>Hotel</span>     <strong>{{ bookingConfirmation.hotel }}</strong></div>
+          <div class="confirm-row"><span>Room</span>      <strong>{{ bookingConfirmation.room }}</strong></div>
+          <div class="confirm-row"><span>Check-in</span>  <strong>{{ bookingConfirmation.checkIn }}</strong></div>
+          <div class="confirm-row"><span>Check-out</span> <strong>{{ bookingConfirmation.checkOut }}</strong></div>
+          <div class="confirm-row"><span>Nights</span>    <strong>{{ bookingConfirmation.nights }}</strong></div>
+          <div class="confirm-row highlight">
+            <span>Total Paid</span>
+            <strong>{{ formatPrice(bookingConfirmation.totalAmount * 1.12) }}</strong>
+          </div>
+          <div class="confirm-row"><span>Payment</span>   <strong>{{ getPaymentLabel(bookingConfirmation.paymentMethod) }}</strong></div>
+          <div class="confirm-row"><span>Booked At</span> <strong>{{ bookingConfirmation.timestamp }}</strong></div>
+        </div>
+
+        <ion-button expand="block" (click)="closeBooking()">
+          Done <ion-icon slot="end" name="checkmark-circle-outline"></ion-icon>
+        </ion-button>
+
+      </div>
+
+    </ion-content>
+  </ng-template>
+</ion-modal>

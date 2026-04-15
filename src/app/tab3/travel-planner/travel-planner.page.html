@@ -1,0 +1,577 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/tab2"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Plan Your Trip</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+
+  <!-- ── Loading state ──────────────────────────────────────────────────── -->
+  <div *ngIf="!dayPlans.length" class="loading-state">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Loading your itinerary...</p>
+  </div>
+
+  <ng-container *ngIf="dayPlans.length">
+
+    <!-- ── Budget bar (always visible at top) ─────────────────────────── -->
+    <div class="budget-bar">
+      <div class="budget-bar__labels">
+        <span class="budget-bar__spent">Spent {{ formatINR(spentBudget) }}</span>
+        <span class="budget-bar__total" [class.over]="isOverBudget">
+          {{ isOverBudget ? '⚠ Over budget!' : 'of ' + formatINR(totalBudget) }}
+        </span>
+      </div>
+      <ion-progress-bar
+        [value]="budgetProgress"
+        [color]="isOverBudget ? 'danger' : budgetProgress > 0.8 ? 'warning' : 'success'">
+      </ion-progress-bar>
+    </div>
+
+    <!-- ── Day tabs ────────────────────────────────────────────────────── -->
+    <div class="day-tabs">
+      <button
+        *ngFor="let plan of dayPlans; let i = index"
+        class="day-tab"
+        [class.active]="activeDayIndex === i"
+        [class.completed]="isDayCompleted(i)"
+        [class.locked]="!isDayUnlocked(i)"
+        (click)="setActiveDay(i)">
+        <span class="day-tab__num">Day {{ plan.day }}</span>
+        <ion-icon
+          *ngIf="isDayCompleted(i)"
+          name="checkmark-circle-outline"
+          class="day-tab__check">
+        </ion-icon>
+        <ion-icon
+          *ngIf="!isDayUnlocked(i)"
+          name="shield-checkmark-outline"
+          class="day-tab__lock">
+        </ion-icon>
+      </button>
+    </div>
+
+    <!-- ── Step progress ───────────────────────────────────────────────── -->
+    <div class="step-progress" *ngIf="activeDay && !activeDay.showBudgetSummary">
+      <div
+        *ngFor="let step of STEPS; let i = index"
+        class="step-dot"
+        [class.completed]="isStepCompleted(step)"
+        [class.active]="isStepActive(step)"
+        (click)="jumpToStep(step)">
+        <div class="step-dot__icon">
+          <ion-icon [name]="STEP_ICONS[step]"></ion-icon>
+        </div>
+        <span class="step-dot__label">{{ STEP_LABELS[step] }}</span>
+        <div class="step-dot__connector" *ngIf="i < STEPS.length - 1"></div>
+      </div>
+    </div>
+
+    <!-- ── Day header ──────────────────────────────────────────────────── -->
+    <div class="day-header" *ngIf="activeDay">
+      <h2 class="day-header__title">{{ activeDay.title }}</h2>
+      <p class="day-header__area">📍 {{ activeDay.area_zone }}</p>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         STEP 1 — PLACES
+    ══════════════════════════════════════════════════════════════════ -->
+    <ng-container *ngIf="activeDay?.currentStep === 'places' && !activeDay.showBudgetSummary">
+
+      <div class="section-intro">
+        <h3>Choose your places</h3>
+        <p>AI-recommended spots for the day. Tap to deselect, or remove places you don't want.</p>
+      </div>
+
+      <!-- Places grouped by time of day -->
+      <div class="places-list">
+
+        <ng-container *ngFor="let tod of ['morning','afternoon','evening']">
+          <ng-container *ngIf="(activePlaces | byTimeOfDayFilter:tod) as todPlaces">
+            <ng-container *ngIf="todPlaces.length > 0">
+
+              <!-- Time-of-day header -->
+              <div class="tod-header">{{ getTimeOfDayLabel(tod) }}</div>
+
+              <!-- Place cards for this slot -->
+              <ion-card
+                *ngFor="let place of todPlaces"
+                class="place-card"
+                [class.deselected]="!place.selected">
+
+                <ion-card-content>
+                  <div class="place-card__header">
+                    <div class="place-card__info">
+                      <h4>{{ place.name }}</h4>
+                      <div class="place-card__meta">
+                        <ion-badge [color]="getPlaceTypeColor(place.type)">{{ place.type }}</ion-badge>
+                        <span class="duration">
+                          <ion-icon name="time-outline"></ion-icon>
+                          {{ place.duration_hours }}h
+                        </span>
+                      </div>
+                      <p *ngIf="place.description" class="place-desc">{{ place.description }}</p>
+
+                      <!-- ── Activities expand/collapse ── -->
+                      <button
+                        *ngIf="place.experiences?.length"
+                        class="activities-toggle"
+                        (click)="toggleActivities(place); $event.stopPropagation()">
+                        <ion-icon [name]="place.showActivities ? 'chevron-up-outline' : 'chevron-down-outline'"></ion-icon>
+                        {{ place.showActivities ? 'Hide' : 'What you\'ll do' }} ({{ place.experiences.length }})
+                      </button>
+
+                      <ul *ngIf="place.showActivities" class="activities-list">
+                        <li *ngFor="let act of place.experiences">{{ act }}</li>
+                      </ul>
+                    </div>
+                    <div class="place-card__actions">
+                      <button
+                        class="icon-btn"
+                        [class.active]="place.selected"
+                        (click)="togglePlace(place)">
+                        <ion-icon
+                          [name]="place.selected ? 'checkmark-circle-outline' : 'add-circle-outline'">
+                        </ion-icon>
+                      </button>
+                      <button class="icon-btn remove" (click)="removePlace(place)">
+                        <ion-icon name="close-circle-outline"></ion-icon>
+                      </button>
+                    </div>
+                  </div>
+                </ion-card-content>
+
+              </ion-card>
+
+            </ng-container>
+          </ng-container>
+        </ng-container>
+
+      </div><!-- /places-list -->
+
+      <!-- Removed places restore section -->
+      <div class="removed-section" *ngIf="removedPlaces.length > 0">
+        <div class="removed-section__header">
+          <ion-icon name="eye-off-outline"></ion-icon>
+          <span>Removed ({{ removedPlaces.length }}) — tap to restore</span>
+        </div>
+        <div class="removed-list">
+          <div *ngFor="let place of removedPlaces" class="removed-item">
+            <span>{{ place.name }}</span>
+            <button class="restore-btn" (click)="restorePlace(place)">
+              <ion-icon name="refresh-outline"></ion-icon>
+              Restore
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Proceed -->
+      <div class="selection-summary">
+        <span>{{ selectedPlaces.length }} place{{ selectedPlaces.length !== 1 ? 's' : '' }} selected</span>
+        <ion-button
+          [disabled]="!canProceedFromStep('places')"
+          (click)="proceedToNextStep()"
+          expand="block"
+          class="proceed-btn">
+          Choose hotel for this day
+          <ion-icon name="chevron-forward-outline" slot="end"></ion-icon>
+        </ion-button>
+      </div>
+
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         STEP 2 — HOTEL
+    ══════════════════════════════════════════════════════════════════ -->
+    <ng-container *ngIf="activeDay?.currentStep === 'hotel' && !activeDay.showBudgetSummary">
+
+      <div class="section-intro">
+        <h3>Choose where to stay</h3>
+        <p>Hotels near your selected places for Day {{ activeDay.day }}.</p>
+      </div>
+
+      <div class="loading-inline" *ngIf="activeDay.hotelLoading">
+        <ion-spinner name="dots"></ion-spinner>
+        <span>Finding hotels...</span>
+      </div>
+
+      <div class="options-list" *ngIf="!activeDay.hotelLoading">
+
+        <ion-card
+          *ngFor="let hotel of activeDay.hotelOptions"
+          class="option-card"
+          [class.selected]="activeDay.hotel?.name === hotel.name"
+          (click)="selectHotel(hotel)">
+
+          <ion-card-content>
+            <div class="option-card__header">
+              <div class="option-card__info">
+                <div class="option-card__top">
+                  <h4>{{ hotel.name }}</h4>
+                  <ion-badge [color]="getHotelTypeColor(hotel.type)">{{ hotel.type }}</ion-badge>
+                </div>
+                <div class="option-card__stars">{{ getRatingStars(hotel.rating) }}</div>
+                <p class="option-card__location">
+                  <ion-icon name="location-outline"></ion-icon>
+                  {{ hotel.location }}
+                  <span class="distance" *ngIf="hotel.distance_from_center_km">
+                    · {{ hotel.distance_from_center_km }} km from centre
+                  </span>
+                </p>
+                <div class="amenity-chips">
+                  <ion-chip *ngFor="let a of hotel.amenities | slice:0:4" class="amenity-chip">
+                    {{ a }}
+                  </ion-chip>
+                </div>
+              </div>
+              <div class="option-card__price">
+                <span class="price-amount">{{ formatINR(hotel.price_per_night) }}</span>
+                <span class="price-unit">/night</span>
+              </div>
+            </div>
+            <div class="selected-check" *ngIf="activeDay.hotel?.name === hotel.name">
+              <ion-icon name="checkmark-circle-outline"></ion-icon>
+              Selected
+            </div>
+          </ion-card-content>
+
+        </ion-card>
+
+        <div *ngIf="activeDay.hotelOptions.length === 0" class="empty-state">
+          <p>No hotels found. Try adjusting your budget or area.</p>
+        </div>
+
+      </div>
+
+      <div class="step-actions">
+        <ion-button fill="clear" (click)="goBackStep()">
+          <ion-icon name="chevron-back-outline" slot="start"></ion-icon>
+          Back
+        </ion-button>
+        <ion-button [disabled]="!canProceedFromStep('hotel')" (click)="proceedToNextStep()">
+          Choose restaurant
+          <ion-icon name="chevron-forward-outline" slot="end"></ion-icon>
+        </ion-button>
+      </div>
+
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         STEP 3 — RESTAURANT
+    ══════════════════════════════════════════════════════════════════ -->
+    <ng-container *ngIf="activeDay?.currentStep === 'restaurant' && !activeDay.showBudgetSummary">
+
+      <div class="section-intro">
+        <h3>Where to eat</h3>
+        <p>Top picks for Day {{ activeDay.day }} based on local cuisine.</p>
+      </div>
+
+      <!-- Local specialties -->
+      <div class="specialties-strip" *ngIf="activeDay.localSpecialties.length">
+        <p class="specialties-label">Must-try local dishes</p>
+        <div class="specialties-scroll">
+          <ion-chip *ngFor="let dish of activeDay.localSpecialties" class="specialty-chip">
+            🍽 {{ dish }}
+          </ion-chip>
+        </div>
+      </div>
+
+      <div class="options-list">
+        <ion-card
+          *ngFor="let r of activeDay.restaurantOptions"
+          class="option-card"
+          [class.selected]="activeDay.restaurant?.name === r.name"
+          (click)="selectRestaurant(r)">
+
+          <ion-card-content>
+            <div class="option-card__header">
+              <div class="option-card__info">
+                <div class="option-card__top">
+                  <h4>{{ r.name }}</h4>
+                  <ion-badge *ngIf="r.must_try" color="danger" class="must-try-badge">Must try</ion-badge>
+                </div>
+                <p class="option-card__cuisine">{{ r.cuisine }}</p>
+                <div class="option-card__stars">{{ getRatingStars(r.rating) }}</div>
+                <p class="option-card__location">
+                  <ion-icon name="location-outline"></ion-icon>
+                  {{ r.location }}
+                </p>
+                <p class="option-card__hours">
+                  <ion-icon name="time-outline"></ion-icon>
+                  {{ r.opening_hours }}
+                </p>
+                <div class="specialty-dishes">
+                  <span *ngFor="let dish of r.specialty_dishes | slice:0:3" class="dish-tag">
+                    {{ dish }}
+                  </span>
+                </div>
+                <div class="diet-chips">
+                  <ion-chip
+                    *ngFor="let opt of r.dietary_options"
+                    class="diet-chip"
+                    [color]="opt === 'veg' ? 'success' : opt === 'jain' ? 'warning' : 'medium'">
+                    {{ opt }}
+                  </ion-chip>
+                </div>
+              </div>
+              <div class="option-card__price">
+                <ion-badge [color]="getPriceRangeColor(r.price_range)">{{ r.price_range }}</ion-badge>
+                <span class="price-unit">per person</span>
+              </div>
+            </div>
+            <div class="selected-check" *ngIf="activeDay.restaurant?.name === r.name">
+              <ion-icon name="checkmark-circle-outline"></ion-icon>
+              Selected
+            </div>
+          </ion-card-content>
+
+        </ion-card>
+      </div>
+
+      <div class="step-actions">
+        <ion-button fill="clear" (click)="goBackStep()">
+          <ion-icon name="chevron-back-outline" slot="start"></ion-icon>
+          Back
+        </ion-button>
+        <ion-button [disabled]="!canProceedFromStep('restaurant')" (click)="proceedToNextStep()">
+          Choose transport
+          <ion-icon name="chevron-forward-outline" slot="end"></ion-icon>
+        </ion-button>
+      </div>
+
+    </ng-container>
+    
+    <!-- STEP 4 — TRANSPORT -->
+    <ng-container *ngIf="activeDay?.currentStep === 'transport'">
+      <app-intercity-transport [dayPlan]="activeDay" [isFirstDay]="isFirstDay" [isLastDay]="isLastDay"
+        [travelDate]="traveldata?.date" [journeyFrom]="traveldata?.from" [journeyTo]="traveldata?.to"
+        (transportSelected)="onIntercitySelected($event)">
+      </app-intercity-transport>
+    
+      <!-- 4b: Local legs between chosen places -->
+      <div class="transport-section" *ngIf="activeDay.localLegs.length > 0">
+        <div class="transport-section__title">
+          <ion-icon name="car-outline"></ion-icon>
+          <span>Local travel between places</span>
+        </div>
+    
+        <div class="local-leg" *ngFor="let leg of activeDay.localLegs">
+          <div class="local-leg__route">
+            <span class="leg-from">{{ leg.from }}</span>
+            <ion-icon name="arrow-forward-outline"></ion-icon>
+            <span class="leg-to">{{ leg.to }}</span>
+            <span class="leg-dist">{{ leg.distanceKm }} km</span>
+          </div>
+          <div class="mode-selector">
+            <button class="mode-btn" [class.active]="leg.selectedMode === 'cab'" (click)="selectLocalMode(leg, 'cab')">
+              <ion-icon name="car-outline"></ion-icon>
+              <span>Cab</span>
+              <span class="mode-cost">{{ formatINR(leg.cabCost) }}</span>
+            </button>
+            <button class="mode-btn" [class.active]="leg.selectedMode === 'auto'" (click)="selectLocalMode(leg, 'auto')">
+              <ion-icon name="bicycle-outline"></ion-icon>
+              <span>Auto</span>
+              <span class="mode-cost">{{ formatINR(leg.autoCost) }}</span>
+            </button>
+            <button class="mode-btn" [class.active]="leg.selectedMode === 'walking'"
+              (click)="selectLocalMode(leg, 'walking')">
+              <ion-icon name="walk-outline"></ion-icon>
+              <span>Walk</span>
+              <span class="mode-cost">{{ leg.walkingMinutes }} min</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    
+      <!-- No transport needed -->
+      <div *ngIf="!activeDay.showIntercityTransport && activeDay.localLegs.length === 0" class="empty-state">
+        <p>No transport needed — all places are in the same area.</p>
+      </div>
+    
+      <div class="step-actions">
+        <ion-button fill="clear" (click)="goBackStep()">
+          <ion-icon name="chevron-back-outline" slot="start"></ion-icon>
+          Back
+        </ion-button>
+        <ion-button [disabled]="!canProceedFromStep('transport')" (click)="proceedToNextStep()">
+          Check safety info
+          <ion-icon name="chevron-forward-outline" slot="end"></ion-icon>
+        </ion-button>
+      </div>
+    </ng-container>
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         STEP 5 — SAFETY
+    ══════════════════════════════════════════════════════════════════ -->
+    <ng-container *ngIf="activeDay?.currentStep === 'safety' && !activeDay.showBudgetSummary">
+
+      <div class="section-intro">
+        <h3>Safety info</h3>
+        <p>Nearby emergency services for Day {{ activeDay.day }} — {{ activeDay.area_zone }}</p>
+      </div>
+
+      <div class="loading-inline" *ngIf="activeDay.safetyLoading">
+        <ion-spinner name="dots"></ion-spinner>
+        <span>Finding nearby services...</span>
+      </div>
+
+      <ng-container *ngIf="!activeDay.safetyLoading">
+
+        <!-- Hospitals -->
+        <div class="safety-section">
+          <div class="safety-section__header">
+            <ion-icon name="medkit-outline" color="danger"></ion-icon>
+            <span>Nearby hospitals</span>
+          </div>
+          <div
+            *ngFor="let h of activeDay.nearbyHospitals"
+            class="safety-item"
+            (click)="openInMaps(h.lat, h.lon, h.name)">
+            <div class="safety-item__info">
+              <span class="safety-item__name">{{ h.name }}</span>
+              <span class="safety-item__address">{{ h.address }}</span>
+            </div>
+            <ion-icon name="arrow-forward-outline" class="safety-item__arrow"></ion-icon>
+          </div>
+          <div *ngIf="activeDay.nearbyHospitals.length === 0" class="empty-state small">
+            <p>No hospitals found nearby. Emergency: <strong>108</strong></p>
+          </div>
+        </div>
+
+        <!-- Police stations -->
+        <div class="safety-section">
+          <div class="safety-section__header">
+            <ion-icon name="shield-checkmark-outline" color="primary"></ion-icon>
+            <span>Nearby police stations</span>
+          </div>
+          <div
+            *ngFor="let p of activeDay.nearbyPoliceStations"
+            class="safety-item"
+            (click)="openInMaps(p.lat, p.lon, p.name)">
+            <div class="safety-item__info">
+              <span class="safety-item__name">{{ p.name }}</span>
+              <span class="safety-item__address">{{ p.address }}</span>
+            </div>
+            <ion-icon name="arrow-forward-outline" class="safety-item__arrow"></ion-icon>
+          </div>
+          <div *ngIf="activeDay.nearbyPoliceStations.length === 0" class="empty-state small">
+            <p>No stations found nearby. Emergency: <strong>100</strong></p>
+          </div>
+        </div>
+
+        <!-- Emergency numbers -->
+        <div class="emergency-strip">
+          <span>🚨 Emergency numbers</span>
+          <div class="emergency-numbers">
+            <span>Police: <strong>100</strong></span>
+            <span>Ambulance: <strong>108</strong></span>
+            <span>Fire: <strong>101</strong></span>
+            <span>Tourist helpline: <strong>1363</strong></span>
+          </div>
+        </div>
+
+      </ng-container>
+
+      <div class="step-actions">
+        <ion-button fill="clear" (click)="goBackStep()">
+          <ion-icon name="chevron-back-outline" slot="start"></ion-icon>
+          Back
+        </ion-button>
+        <ion-button (click)="proceedToNextStep()" color="success">
+          Done — see day summary
+          <ion-icon name="checkmark-done-outline" slot="end"></ion-icon>
+        </ion-button>
+      </div>
+
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         BUDGET SUMMARY
+    ══════════════════════════════════════════════════════════════════ -->
+    <ng-container *ngIf="activeDay?.showBudgetSummary">
+
+      <div class="budget-summary">
+        <h3>Day {{ activeDay.day }} summary</h3>
+
+        <div class="budget-summary__card">
+
+          <div class="summary-row">
+            <ion-icon name="location-outline"></ion-icon>
+            <span>{{ selectedPlaces.length }} place{{ selectedPlaces.length !== 1 ? 's' : '' }}</span>
+            <span class="summary-names">{{ selectedPlaces | placeNames }}</span>
+          </div>
+
+          <div class="summary-row">
+            <ion-icon name="bed-outline"></ion-icon>
+            <span>{{ activeDay.hotel?.name ?? '—' }}</span>
+            <span class="summary-cost">{{ formatINR(activeDay.budgetBreakdown.hotel) }}</span>
+          </div>
+
+          <div class="summary-row">
+            <ion-icon name="restaurant-outline"></ion-icon>
+            <span>{{ activeDay.restaurant?.name ?? '—' }}</span>
+            <span class="summary-cost">{{ formatINR(activeDay.budgetBreakdown.food) }}</span>
+          </div>
+
+          <div class="summary-row">
+            <ion-icon name="train-outline"></ion-icon>
+            <span>Transport</span>
+            <span class="summary-cost">{{ formatINR(activeDay.budgetBreakdown.transport) }}</span>
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-row total">
+            <ion-icon name="cash-outline"></ion-icon>
+            <span>Day total</span>
+            <span class="summary-cost">{{ formatINR(activeDay.dayBudget) }}</span>
+          </div>
+
+        </div>
+
+        <!-- Running total vs budget -->
+        <div class="running-total" [class.over]="isOverBudget">
+          <div class="running-total__row">
+            <span>Trip spent so far</span>
+            <span>{{ formatINR(spentBudget) }}</span>
+          </div>
+          <div class="running-total__row">
+            <span>Total budget</span>
+            <span>{{ formatINR(totalBudget) }}</span>
+          </div>
+          <div class="running-total__row remaining">
+            <span>{{ isOverBudget ? '⚠ Over by' : 'Remaining' }}</span>
+            <span [class.danger]="isOverBudget">
+              {{ formatINR(isOverBudget ? spentBudget - totalBudget : remainingBudget) }}
+            </span>
+          </div>
+        </div>
+
+        <div class="budget-warning" *ngIf="isOverBudget">
+          <ion-icon name="warning-outline"></ion-icon>
+          You're over budget. Consider going back to pick a cheaper hotel or fewer places.
+        </div>
+
+        <div class="budget-actions">
+          <ion-button fill="outline"
+            (click)="activeDay.showBudgetSummary = false; activeDay.currentStep = 'hotel'">
+            Adjust choices
+          </ion-button>
+          <ion-button color="success" (click)="confirmDayAndContinue()">
+            {{ isLastDay ? 'Finish trip plan' : 'Start Day ' + (activeDay.day + 1) }}
+            <ion-icon name="chevron-forward-outline" slot="end"></ion-icon>
+          </ion-button>
+        </div>
+
+      </div>
+
+    </ng-container>
+
+  
+
+</ion-content>

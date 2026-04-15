@@ -1,0 +1,1083 @@
+// ─── Summary Card ─────────────────────────────────────────────────────────────
+
+.summary-card {
+  margin: 12px;
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+
+  .booking-summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .summary-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+
+    ion-icon { font-size: 20px; color: var(--ion-color-primary); }
+
+    strong { font-size: 13px; font-weight: 700; display: block; }
+    p      { font-size: 11px; color: #888; margin: 0; }
+  }
+}
+
+// ─── Loading ──────────────────────────────────────────────────────────────────
+
+.loading-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #888;
+  ion-spinner { width: 40px; height: 40px; margin-bottom: 12px; }
+  p { font-size: 14px; }
+}
+
+// ─── Budget Selector ──────────────────────────────────────────────────────────
+
+.budget-selector {
+  padding: 0 16px 8px;
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0 0 10px;
+  }
+
+  .budget-chips {
+    display: flex;
+    gap: 10px;
+  }
+
+  .budget-chip {
+    flex: 1;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 10px 6px;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    strong { font-size: 12px; color: #333; }
+    span   { font-size: 10px; color: #888; }
+
+    &.active {
+      border-color: var(--ion-color-primary);
+      background: rgba(var(--ion-color-primary-rgb), 0.06);
+      strong { color: var(--ion-color-primary); }
+    }
+  }
+}
+
+// ─── Filters ──────────────────────────────────────────────────────────────────
+
+.filter-section {
+  margin: 0 16px 12px;
+  background: #f8f8f8;
+  border-radius: 14px;
+  padding: 14px;
+
+  .filter-group { margin-bottom: 14px; &:last-child { margin-bottom: 0; } }
+
+  .filter-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    ion-icon { font-size: 14px; }
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filter-chip {
+    padding: 6px 14px;
+    border: 1.5px solid #ddd;
+    border-radius: 20px;
+    background: white;
+    font-size: 12px;
+    color: #555;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &.active {
+      border-color: var(--ion-color-primary);
+      background: var(--ion-color-primary);
+      color: white;
+    }
+  }
+
+  .filter-actions { text-align: right; margin-top: 4px; }
+}
+
+// ─── Hotel Cards ──────────────────────────────────────────────────────────────
+
+.hotel-list { padding: 0 16px; }
+
+.hotel-card {
+  background: white;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+
+  .hotel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+
+    h2 { font-size: 16px; font-weight: 700; margin: 0 0 6px; color: #1a1a1a; }
+
+    .rating {
+      text-align: right;
+      .stars    { font-size: 13px; color: #f4a000; display: block; }
+      .rating-val { font-size: 13px; font-weight: 700; color: #333; }
+    }
+  }
+
+  .hotel-location {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 10px;
+    ion-icon { color: var(--ion-color-primary); }
+  }
+
+  .amenity-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+
+    .amenity-chip {
+      --background: #f0f0f0;
+      height: 26px;
+      font-size: 11px;
+    }
+  }
+}
+
+// ─── Room Preview ─────────────────────────────────────────────────────────────
+
+.room-preview {
+  border-top: 1px solid #f0f0f0;
+  padding-top: 10px;
+  margin-bottom: 12px;
+
+  .room-preview-label {
+    font-size: 11px;
+    color: #888;
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    ion-icon { font-size: 13px; }
+  }
+
+  .room-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    .room-tag {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      background: #f0f0f0;
+      color: #888;
+
+      &.suitable {
+        background: rgba(var(--ion-color-primary-rgb), 0.12);
+        color: var(--ion-color-primary);
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+// ─── Hotel Footer ─────────────────────────────────────────────────────────────
+
+.hotel-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #f0f0f0;
+  padding-top: 12px;
+
+  .pricing {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    .price-label { font-size: 10px; color: #aaa; display: block; }
+    .price-val   { font-size: 18px; font-weight: 800; color: var(--ion-color-primary); display: block; }
+    .total-val   { font-size: 13px; font-weight: 600; color: #555; display: block; }
+  }
+
+  .card-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    .call-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid #ddd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #555;
+      text-decoration: none;
+      ion-icon { font-size: 18px; }
+    }
+
+    .book-btn {
+      background: var(--ion-color-primary);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      ion-icon { font-size: 16px; }
+    }
+  }
+}
+
+// ─── Empty / Continue ─────────────────────────────────────────────────────────
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: #aaa;
+  ion-icon { font-size: 48px; display: block; margin-bottom: 8px; }
+  p { font-size: 14px; }
+}
+
+.continue-section {
+  padding: 16px;
+  ion-button { --border-radius: 14px; }
+}
+
+// ─── Modal: Step Progress ─────────────────────────────────────────────────────
+
+.step-progress {
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 0;
+
+  .step-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid #ddd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #bbb;
+    background: white;
+    transition: all 0.25s;
+    flex-shrink: 0;
+
+    &.active { border-color: var(--ion-color-primary); color: var(--ion-color-primary); }
+    &.done   { border-color: var(--ion-color-primary); background: var(--ion-color-primary); color: white; }
+  }
+
+  .step-line {
+    flex: 1;
+    height: 2px;
+    background: #eee;
+    transition: background 0.25s;
+    &.done { background: var(--ion-color-primary); }
+  }
+}
+
+// ─── Modal: Content ───────────────────────────────────────────────────────────
+
+.modal-body { --padding-top: 0; }
+
+.step-content {
+  padding: 20px 16px 32px;
+
+  .step-header {
+    margin-bottom: 20px;
+    h2 { font-size: 22px; font-weight: 700; margin: 0 0 4px; }
+    p  { font-size: 13px; color: #888; margin: 0; }
+  }
+}
+
+.step-footer {
+  margin-top: 20px;
+  ion-button { --border-radius: 12px; width: 100%; }
+
+  &.two-btn {
+    display: flex;
+    gap: 12px;
+    ion-button { flex: 1; }
+  }
+}
+
+// ─── Room Cards (modal) ───────────────────────────────────────────────────────
+
+.room-list { display: flex; flex-direction: column; gap: 12px; }
+
+.room-card {
+  border: 2px solid #ececec;
+  border-radius: 14px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &.selected {
+    border-color: var(--ion-color-primary);
+    background: rgba(var(--ion-color-primary-rgb), 0.04);
+  }
+
+  .room-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+
+    .room-info {
+      h3 { font-size: 15px; font-weight: 700; margin: 0 0 4px; }
+      p  { font-size: 12px; color: #777; margin: 0; }
+    }
+
+    .room-price-block {
+      text-align: right;
+      .room-price { font-size: 18px; font-weight: 800; color: var(--ion-color-primary); display: block; }
+      .per-night  { font-size: 11px; color: #aaa; }
+    }
+  }
+
+  .room-amenity-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+
+    .r-tag {
+      background: #f2f2f2;
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 11px;
+      color: #555;
+    }
+  }
+
+  .room-selected-footer {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #555;
+    padding-top: 10px;
+    border-top: 1px dashed #ddd;
+    strong { color: var(--ion-color-primary); font-size: 15px; }
+  }
+
+  .selected-badge {
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ion-color-primary);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    ion-icon { font-size: 16px; }
+  }
+}
+
+// ─── Info Card (summary + confirmation) ──────────────────────────────────────
+
+.info-card {
+  background: #f7f7f7;
+  border-radius: 14px;
+  padding: 14px;
+
+  .info-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+    &:last-child { border-bottom: none; }
+
+    ion-icon { font-size: 18px; color: var(--ion-color-primary); flex-shrink: 0; }
+
+    div {
+      span     { font-size: 11px; color: #aaa; text-transform: uppercase; display: block; letter-spacing: 0.4px; }
+      strong   { font-size: 14px; color: #222; }
+    }
+  }
+
+  .price-break {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 2px solid #e5e5e5;
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: #555;
+      padding: 4px 0;
+
+      &.tax        { font-size: 12px; color: #999; }
+      &.grand-total {
+        font-size: 16px;
+        font-weight: 700;
+        color: #111;
+        padding-top: 10px;
+        margin-top: 4px;
+        border-top: 1px solid #ddd;
+      }
+    }
+  }
+}
+
+// ─── Confirm rows ─────────────────────────────────────────────────────────────
+
+.confirm-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid #eee;
+  font-size: 14px;
+  &:last-child { border-bottom: none; }
+
+  span   { color: #888; }
+  strong { color: #222; }
+
+  &.highlight {
+    padding-top: 12px;
+    margin-top: 4px;
+    border-top: 2px solid #ddd;
+    span   { font-weight: 600; color: #444; font-size: 15px; }
+    strong { color: var(--ion-color-primary); font-size: 17px; }
+  }
+}
+
+// ─── Payment Tabs ─────────────────────────────────────────────────────────────
+
+.pay-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+
+  .pay-tab {
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 10px 4px;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    ion-icon { font-size: 20px; color: #888; }
+    span     { font-size: 10px; color: #777; font-weight: 500; }
+
+    &.active {
+      border-color: var(--ion-color-primary);
+      background: rgba(var(--ion-color-primary-rgb), 0.06);
+      ion-icon { color: var(--ion-color-primary); }
+      span     { color: var(--ion-color-primary); font-weight: 700; }
+    }
+  }
+}
+
+// ─── Payment Form ─────────────────────────────────────────────────────────────
+
+.pay-form { margin-bottom: 8px; }
+
+.field {
+  margin-bottom: 14px;
+
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+
+  .field-error { font-size: 11px; color: #e53935; margin-top: 4px; display: block; }
+}
+
+.field-row { display: flex; gap: 10px; .field { flex: 1; } }
+
+.pay-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid #ddd;
+  border-radius: 10px;
+  font-size: 15px;
+  outline: none;
+  box-sizing: border-box;
+  transition: border 0.2s;
+  &:focus { border-color: var(--ion-color-primary); }
+}
+
+.pay-select {
+  width: 100%;
+  padding: 12px 10px;
+  border: 1.5px solid #ddd;
+  border-radius: 10px;
+  font-size: 14px;
+  background: white;
+  outline: none;
+  &:focus { border-color: var(--ion-color-primary); }
+}
+
+.upi-apps {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+
+  .upi-app {
+    padding: 7px 14px;
+    background: #f0f0f0;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #444;
+  }
+}
+
+// ─── Card Preview ─────────────────────────────────────────────────────────────
+
+.card-preview {
+  background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 20px;
+  color: white;
+
+  .card-chip {
+    width: 36px;
+    height: 26px;
+    background: linear-gradient(135deg, #ffd700, #ffa500);
+    border-radius: 4px;
+    margin-bottom: 20px;
+  }
+
+  .card-number-display {
+    font-size: 16px;
+    letter-spacing: 3px;
+    font-family: monospace;
+    margin-bottom: 16px;
+  }
+
+  .card-footer-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    opacity: 0.8;
+  }
+}
+
+// ─── Bank Grid ────────────────────────────────────────────────────────────────
+
+.bank-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+
+  .bank-btn {
+    padding: 12px;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 10px;
+    background: white;
+    font-size: 13px;
+    font-weight: 500;
+    color: #333;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+
+    &.active {
+      border-color: var(--ion-color-primary);
+      background: rgba(var(--ion-color-primary-rgb), 0.06);
+      color: var(--ion-color-primary);
+      font-weight: 700;
+    }
+  }
+}
+
+.secure-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #4caf50;
+  margin: 12px 0 4px;
+  ion-icon { font-size: 16px; }
+}
+
+// ─── Confirmation Step ────────────────────────────────────────────────────────
+
+.confirm-step {
+  text-align: center;
+
+  .confirm-icon   { font-size: 64px; margin-bottom: 8px; }
+  h2              { font-size: 24px; font-weight: 700; margin: 0 0 6px; }
+  .booking-id-text {
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 20px;
+    strong { color: var(--ion-color-primary); }
+  }
+
+  .info-card { text-align: left; margin-bottom: 20px; }
+  ion-button { --border-radius: 12px; }
+}
+
+// ─── Day-wise Hotel Section ───────────────────────────────────────────────
+
+.day-hotels-section {
+  margin: 16px;
+
+  .section-heading {
+    margin-bottom: 16px;
+
+    h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0 0 4px 0;
+    }
+
+    p {
+      font-size: 13px;
+      color: var(--ion-color-medium);
+      margin: 0;
+    }
+  }
+}
+
+// ─── Day Tabs ─────────────────────────────────────────────────────────────
+
+.day-tabs-scroll {
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+
+  &::-webkit-scrollbar { display: none; }
+}
+
+.day-tabs {
+  display: flex;
+  gap: 10px;
+  width: max-content;
+
+  .day-tab-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 16px;
+    border-radius: 14px;
+    border: 2px solid #e0e0e0;
+    background: white;
+    cursor: pointer;
+    min-width: 80px;
+    position: relative;
+    transition: all 0.2s ease;
+
+    .day-tab-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ion-color-medium);
+    }
+
+    .day-tab-area {
+      font-size: 11px;
+      color: var(--ion-color-medium);
+      margin-top: 2px;
+      max-width: 70px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .day-booked-dot {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: var(--ion-color-success);
+      color: white;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    &.active {
+      border-color: var(--ion-color-primary);
+      background: var(--ion-color-primary);
+
+      .day-tab-num,
+      .day-tab-area {
+        color: white;
+      }
+    }
+
+    &.booked {
+      border-color: var(--ion-color-success);
+
+      .day-tab-num,
+      .day-tab-area {
+        color: var(--ion-color-success);
+      }
+
+      &.active {
+        background: var(--ion-color-success);
+
+        .day-tab-num,
+        .day-tab-area {
+          color: white;
+        }
+      }
+    }
+  }
+}
+
+// ─── Active Day Panel ─────────────────────────────────────────────────────
+
+.active-day-panel {
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+.day-panel-header {
+  padding: 16px;
+  background: linear-gradient(135deg, var(--ion-color-primary), var(--ion-color-primary-shade));
+  color: white;
+
+  .day-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+
+    .day-badge {
+      background: rgba(255,255,255,0.25);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+  }
+
+  .day-checkpoint-info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    opacity: 0.9;
+
+    ion-icon { font-size: 14px; }
+  }
+}
+
+// ─── Day Hotel Cards ──────────────────────────────────────────────────────
+
+.day-hotel-cards {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.day-hotel-card {
+  border: 2px solid #f0f0f0;
+  border-radius: 14px;
+  padding: 14px;
+  position: relative;
+  transition: all 0.2s ease;
+  background: white;
+
+  &.selected {
+    border-color: var(--ion-color-success);
+    background: #f0fff4;
+  }
+
+  .selected-ribbon {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--ion-color-success);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+}
+
+.day-hotel-header {
+  margin-bottom: 8px;
+
+  .day-hotel-name-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+
+    h4 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      flex: 1;
+    }
+  }
+
+  .day-hotel-rating {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    .stars {
+      color: #f5a623;
+      font-size: 13px;
+    }
+
+    .rating-num {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ion-color-dark);
+    }
+  }
+}
+
+.day-hotel-address {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ion-color-medium);
+  margin-bottom: 10px;
+
+  ion-icon { font-size: 14px; flex-shrink: 0; }
+}
+
+// ─── Amenity Pills ────────────────────────────────────────────────────────
+
+.day-hotel-amenities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+
+  .amenity-pill {
+    background: #f0f4ff;
+    color: var(--ion-color-primary);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+}
+
+// ─── Hotel Footer ─────────────────────────────────────────────────────────
+
+.day-hotel-footer {
+  border-top: 1px solid #f0f0f0;
+  padding-top: 10px;
+
+  .day-hotel-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: flex-end;
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ion-color-primary);
+      text-decoration: none;
+      font-size: 16px;
+    }
+
+    .select-hotel-btn {
+      padding: 8px 20px;
+      border-radius: 20px;
+      border: none;
+      background: var(--ion-color-primary);
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+
+      &.selected {
+        background: var(--ion-color-success);
+      }
+    }
+  }
+}
+
+// ─── Day Empty State ──────────────────────────────────────────────────────
+
+.day-empty {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--ion-color-medium);
+
+  ion-icon {
+    font-size: 48px;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  p { font-size: 14px; }
+}
+
+// ─── Booking Progress Card ────────────────────────────────────────────────
+
+.booking-progress-card {
+  margin: 16px 0;
+  background: white;
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+
+    span {
+      font-size: 13px;
+      color: #555;
+      font-weight: 500;
+    }
+
+    .progress-fraction {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ion-color-primary);
+    }
+  }
+
+  .progress-bar-track {
+    width: 100%;
+    height: 8px;
+    background: #f0f0f0;
+    border-radius: 20px;
+    overflow: hidden;
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--ion-color-primary), var(--ion-color-success));
+      border-radius: 20px;
+      transition: width 0.4s ease;
+    }
+  }
+}
+
+// ─── Continue Section (updated) ───────────────────────────────────────────
+
+.continue-section {
+  padding: 0 0 24px 0;
+
+  ion-button {
+    --border-radius: 14px;
+  }
+
+  .continue-hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--ion-color-medium);
+    margin: 8px 0 0 0;
+  }
+}
+
+// ─── Empty Itinerary State ────────────────────────────────────────────────
+
+.empty-itinerary {
+  text-align: center;
+  padding: 80px 24px;
+  color: var(--ion-color-medium);
+
+  ion-icon {
+    font-size: 64px;
+    display: block;
+    margin-bottom: 16px;
+    opacity: 0.4;
+  }
+
+  p {
+    font-size: 15px;
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+}
+
+.day-hotel-price {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+
+  .price-amount {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--ion-color-primary);
+  }
+
+  .price-label {
+    font-size: 0.75rem;
+    color: var(--ion-color-medium);
+  }
+}

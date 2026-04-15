@@ -1,0 +1,599 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/tab3" color="light"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Transportation Options</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="goToItinerary()">
+        <ion-icon slot="icon-only" name="calendar-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+
+  <!-- ─── Main Transport Card ─────────────────────────────────────────────── -->
+  <ion-card class="transport-card">
+    <ion-card-header>
+      <ion-card-title>🚀 How to Get There</ion-card-title>
+      <ion-note>{{ journeyFrom }} → {{ journeyTo }} · {{ journeyDate }}</ion-note>
+      <ion-note *ngIf="isReturnJourney" class="return-note">↩ Return Journey</ion-note>
+    </ion-card-header>
+
+    <ion-card-content>
+
+      <!-- Loading -->
+      <div *ngIf="transportLoading" class="transport-loading">
+        <ion-spinner name="crescent"></ion-spinner>
+        <p>Finding best options...</p>
+      </div>
+
+      <ng-container *ngIf="!transportLoading && transportBundle">
+
+        <!-- Tabs -->
+        <div class="transport-tabs">
+          <button class="transport-tab-btn" [class.active]="activeTransportTab === 'recommended'" (click)="setTransportTab('recommended')">⭐ Best Pick</button>
+          <button class="transport-tab-btn" [class.active]="activeTransportTab === 'flights'" (click)="setTransportTab('flights')">
+            ✈️ Flights <span class="tab-count">{{ transportBundle.flights.length }}</span>
+          </button>
+          <button class="transport-tab-btn" [class.active]="activeTransportTab === 'trains'" (click)="setTransportTab('trains')">
+            🚆 Trains <span class="tab-count">{{ transportBundle.trains.length }}</span>
+          </button>
+          <button class="transport-tab-btn" [class.active]="activeTransportTab === 'buses'" (click)="setTransportTab('buses')">
+            🚌 Buses <span class="tab-count">{{ transportBundle.buses.length }}</span>
+          </button>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-controls" *ngIf="activeTransportTab !== 'recommended'">
+
+          <div class="filter-section">
+            <div class="filter-label"><ion-icon name="swap-vertical-outline"></ion-icon> Sort By</div>
+            <div class="sort-buttons">
+              <button class="filter-chip" [class.active]="sortBy === 'price'" (click)="setSortBy('price')"><ion-icon name="wallet-outline"></ion-icon> Cheapest</button>
+              <button class="filter-chip" [class.active]="sortBy === 'duration'" (click)="setSortBy('duration')"><ion-icon name="flash-outline"></ion-icon> Fastest</button>
+              <button class="filter-chip" [class.active]="sortBy === 'departure'" (click)="setSortBy('departure')"><ion-icon name="time-outline"></ion-icon> Earliest</button>
+            </div>
+          </div>
+
+          <div class="filter-section">
+            <div class="filter-label"><ion-icon name="sunny-outline"></ion-icon> Departure Time</div>
+            <div class="time-window-buttons">
+              <button class="filter-chip" [class.active]="filters.timeWindow === 'all'"       (click)="filters.timeWindow = 'all'">All</button>
+              <button class="filter-chip" [class.active]="filters.timeWindow === 'morning'"   (click)="filters.timeWindow = 'morning'">🌅 Morning</button>
+              <button class="filter-chip" [class.active]="filters.timeWindow === 'afternoon'" (click)="filters.timeWindow = 'afternoon'">☀️ Afternoon</button>
+              <button class="filter-chip" [class.active]="filters.timeWindow === 'evening'"   (click)="filters.timeWindow = 'evening'">🌆 Evening</button>
+              <button class="filter-chip" [class.active]="filters.timeWindow === 'night'"     (click)="filters.timeWindow = 'night'">🌙 Night</button>
+            </div>
+          </div>
+
+          <div class="filter-section">
+            <div class="filter-label"><ion-icon name="cash-outline"></ion-icon> Price Range</div>
+            <div class="price-range-container">
+              <div class="price-range-labels">
+                <span>₹{{ filters.priceRange.min }}</span>
+                <span>₹{{ filters.priceRange.max }}</span>
+              </div>
+              <ion-range [min]="priceRange.min" [max]="priceRange.max" [dualKnobs]="true" [(ngModel)]="filters.priceRange" [pin]="true" color="primary"></ion-range>
+            </div>
+          </div>
+
+          <div class="filter-section" *ngIf="availableOperators.length > 0">
+            <div class="filter-label"><ion-icon name="business-outline"></ion-icon> Operators</div>
+            <div class="operator-chips">
+              <button *ngFor="let op of availableOperators" class="filter-chip operator-chip" [class.active]="isOperatorSelected(op)" (click)="toggleOperatorFilter(op)">{{ op }}</button>
+            </div>
+          </div>
+
+          <div class="filter-section">
+            <div class="filter-label"><ion-icon name="list-outline"></ion-icon> Show Top</div>
+            <div class="limit-buttons">
+              <button class="filter-chip" [class.active]="displayLimit === 5"  (click)="setDisplayLimit(5)">5</button>
+              <button class="filter-chip" [class.active]="displayLimit === 10" (click)="setDisplayLimit(10)">10</button>
+              <button class="filter-chip" [class.active]="displayLimit === 20" (click)="setDisplayLimit(20)">20</button>
+            </div>
+          </div>
+
+          <div class="filter-actions">
+            <ion-button fill="clear" size="small" (click)="resetFilters()">
+              <ion-icon name="refresh-outline" slot="start"></ion-icon> Reset Filters
+            </ion-button>
+          </div>
+
+        </div>
+
+        <!-- Transport List -->
+        <div class="transport-list">
+          <div *ngFor="let option of activeTransportList"
+               class="transport-option-item"
+               [class.recommended-highlight]="activeTransportTab === 'recommended'"
+               [class.booked-item]="isBooked(option)">
+
+            <!-- Header -->
+            <div class="transport-option-header">
+              <div class="transport-operator">
+                <ion-icon [name]="getTransportIcon(option.type)" class="transport-type-icon"></ion-icon>
+                <div>
+                  <strong>{{ option.operator }}</strong>
+                  <span *ngIf="option.train_number"  class="train-number">#{{ option.train_number }}</span>
+                  <span *ngIf="option.flight_number" class="train-number">{{ option.flight_number }}</span>
+                </div>
+              </div>
+              <div class="header-right">
+                <ion-badge [color]="getAvailabilityColor(option.availability)">{{ getAvailabilityLabel(option.availability) }}</ion-badge>
+                <span *ngIf="getSeatCountLabel(option)" class="seat-count">{{ getSeatCountLabel(option) }}</span>
+              </div>
+            </div>
+
+            <!-- Time Row -->
+            <div class="transport-time-row">
+              <div class="transport-time">
+                <span class="time-value">{{ option.departure_time }}</span>
+                <span class="time-label">Depart</span>
+              </div>
+              <div class="transport-duration">
+                <div class="duration-line"></div>
+                <span class="duration-label">{{ formatDuration(option.duration_hours) }}</span>
+              </div>
+              <div class="transport-time">
+                <span class="time-value">{{ option.arrival_time }}</span>
+                <span class="time-label">Arrive</span>
+              </div>
+            </div>
+            <!-- Airport Info Row — flights only -->
+<div *ngIf="option.type === 'flight' && option.origin && option.destination" class="airport-info-row">
+
+  <div class="airport-info">
+    <span class="iata-badge">{{ option.origin.iata_code }}</span>
+    <div class="airport-details">
+      <span class="airport-name">{{ option.origin.airport_name }}</span>
+      <span class="airport-district">{{ option.origin.district }}, {{ option.origin.state }}</span>
+    </div>
+  </div>
+  <ion-icon name="arrow-forward-outline" class="route-arrow"></ion-icon>
+  <div class="airport-info">
+    <span class="iata-badge">{{ option.destination.iata_code }}</span>
+    <div class="airport-details">
+      <span class="airport-name">{{ option.destination.airport_name }}</span>
+      <span class="airport-district">{{ option.destination.district }}, {{ option.destination.state }}</span>
+    </div>
+  </div>
+</div>
+<!-- Station Info Row — trains only -->
+<div *ngIf="option.type === 'train' && option.from_station" 
+     class="station-info-row">
+  <div class="station-info">
+    <span class="station-name">{{ option.from_station }}</span>
+    <span class="station-code">{{ option.from_station_code }}</span>
+  </div>
+  <ion-icon name="arrow-forward-outline" class="route-arrow"></ion-icon>
+  <div class="station-info" style="text-align: right">
+    <span class="station-name">{{ option.to_station }}</span>
+    <span class="station-code">{{ option.to_station_code }}</span>
+  </div>
+</div>
+
+            <!-- Meta Row -->
+            <div class="transport-meta-row">
+              <ion-badge *ngIf="option.class" color="light" class="class-badge">{{ option.class }}</ion-badge>
+              <span class="transport-price">₹{{ option.price }}</span>
+
+              <!-- Booked badge -->
+              <div *ngIf="isBooked(option)" class="booked-badge">
+                <ion-icon name="checkmark-done-outline"></ion-icon> Booked
+              </div>
+
+              <!-- Book button -->
+              <button *ngIf="!isBooked(option)"
+                class="book-btn"
+                [class.disabled]="option.availability === 'sold_out'"
+                (click)="openBooking(option)">
+                {{ option.availability === 'sold_out' ? 'Sold Out' : 'Book Now' }}
+              </button>
+            </div>
+
+          </div>
+
+          <!-- Empty -->
+          <div *ngIf="activeTransportList.length === 0" class="transport-empty">
+            <ion-icon name="alert-circle-outline" class="empty-icon"></ion-icon>
+            <p>No options match your filters.</p>
+            <ion-button fill="clear" size="small" (click)="resetFilters()">Reset Filters</ion-button>
+          </div>
+        </div>
+
+        <!-- Continue Button -->
+        <div class="continue-section" *ngIf="activeTransportList.length > 0">
+          <ion-button expand="block" size="large" (click)="goToItinerary()">
+            Continue to Accommodation
+            <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
+          </ion-button>
+        </div>
+
+      </ng-container>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- ─── Return Journey Prompt ────────────────────────────────────────────── -->
+  <div *ngIf="showReturnPrompt" class="overlay">
+    <div class="return-prompt-card">
+      <div class="return-icon">↩️</div>
+      <h2>Book Return Journey?</h2>
+      <p>{{ journeyTo }} → {{ journeyFrom }}</p>
+      <div class="return-actions">
+        <ion-button expand="block" (click)="bookReturnJourney()">
+          <ion-icon name="swap-horizontal-outline" slot="start"></ion-icon>
+          Yes, Book Return
+        </ion-button>
+        <ion-button expand="block" fill="outline" (click)="skipReturnJourney()">
+          <ion-icon name="home-outline" slot="start"></ion-icon>
+          No, Continue to Hotel
+        </ion-button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Booking Bottom Sheet ─────────────────────────────────────────────── -->
+  <div *ngIf="showBookingSheet" class="overlay" (click)="closeBooking()">
+    <div class="booking-sheet" (click)="$event.stopPropagation()">
+
+      <!-- Sheet Header -->
+      <div class="sheet-header">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title-row">
+          <div>
+            <h3>{{ selectedOption?.operator }}</h3>
+            <p>{{ selectedOption?.departure_time }} → {{ selectedOption?.arrival_time }} · ₹{{ selectedOption?.price }}</p>
+          </div>
+          <button class="close-btn" (click)="closeBooking()">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </div>
+
+        <!-- Step Indicator -->
+        <div class="step-indicator">
+          <div class="step" [class.active]="bookingStep === 'passenger'" [class.done]="bookingStep === 'seat' || bookingStep === 'payment' || bookingStep === 'confirmation'">
+            <div class="step-dot">1</div>
+            <span>Details</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step" [class.active]="bookingStep === 'seat'" [class.done]="bookingStep === 'payment' || bookingStep === 'confirmation'">
+            <div class="step-dot">2</div>
+            <span>Seat</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step" [class.active]="bookingStep === 'payment'" [class.done]="bookingStep === 'confirmation'">
+            <div class="step-dot">3</div>
+            <span>Payment</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step" [class.active]="bookingStep === 'confirmation'">
+            <div class="step-dot">4</div>
+            <span>Done</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sheet Body -->
+      <div class="sheet-body">
+
+        <!-- ── Step 1: Passenger Details ─────────────────────────────────── -->
+        <div *ngIf="bookingStep === 'passenger'" class="step-content">
+          <h4>Passenger Details</h4>
+           
+          <div class="form-group">
+            <label>Number of Passengers *</label>
+            <div class="passenger-count-selector">
+              <button class="count-btn"
+                (click)="passengerCount = passengerCount > 1 ? passengerCount - 1 : 1; onPassengerCountChange()">−</button>
+              <span class="count-value">{{ passengerCount }}</span>
+              <button class="count-btn"
+                (click)="passengerCount = passengerCount < 10 ? passengerCount + 1 : 10; onPassengerCountChange()">+</button>
+            </div>
+            <p class="count-hint">{{ passengerCount }} passenger{{ passengerCount > 1 ? 's' : '' }} · Total ₹{{
+              (selectedOption?.price ?? 0) * passengerCount }}</p>
+          </div>
+
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" [(ngModel)]="passenger.name" placeholder="As per ID proof" class="form-input"/>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group half">
+              <label>Age *</label>
+              <input type="number" [(ngModel)]="passenger.age" placeholder="Age" class="form-input" min="1" max="120"/>
+            </div>
+            <div class="form-group half">
+              <label>Gender *</label>
+              <select [(ngModel)]="passenger.gender" class="form-input">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Mobile Number *</label>
+            <input type="tel" [(ngModel)]="contactPhone" placeholder="10-digit mobile" class="form-input" maxlength="10"/>
+          </div>
+
+          <div class="form-group">
+            <label>Email *</label>
+            <input type="email" [(ngModel)]="contactEmail" placeholder="For booking confirmation" class="form-input"/>
+          </div>
+
+          <div class="form-group">
+            <label>Seat Preference (optional)</label>
+            <select [(ngModel)]="passenger.seatPreference" class="form-input">
+              <option value="">No preference</option>
+              <option *ngIf="selectedOption?.type === 'train'" value="Lower">Lower Berth</option>
+              <option *ngIf="selectedOption?.type === 'train'" value="Upper">Upper Berth</option>
+              <option *ngIf="selectedOption?.type === 'train'" value="Side Lower">Side Lower</option>
+              <option *ngIf="selectedOption?.type === 'flight'" value="Window">Window</option>
+              <option *ngIf="selectedOption?.type === 'flight'" value="Aisle">Aisle</option>
+              <option *ngIf="selectedOption?.type === 'bus'" value="Lower">Lower Deck</option>
+              <option *ngIf="selectedOption?.type === 'bus'" value="Upper">Upper Deck</option>
+            </select>
+          </div>
+          <!-- ── Extra Passengers (Passenger 2 to N) ── -->
+          <div *ngFor="let extra of extraPassengers; let i = index" class="extra-passenger-block">
+            <h5>Passenger {{ i + 2 }}</h5>
+            <div class="form-group">
+              <label>Full Name *</label>
+              <input type="text" [(ngModel)]="extraPassengers[i].name" placeholder="As per ID proof" class="form-input"/>
+            </div>
+            <div class="form-group">
+              <label>Age *</label>
+              <input type="number" [(ngModel)]="extraPassengers[i].age" placeholder="Age" class="form-input" min="1" max="120"/>
+            </div>
+          </div>
+
+          <ion-button expand="block" [disabled]="!passengerValid" (click)="proceedToSeat()">
+            Continue to Seat Selection
+            <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
+          </ion-button>
+        </div>
+
+        <!-- ── Step 2: Seat Selection ─────────────────────────────────────── -->
+        <div *ngIf="bookingStep === 'seat'" class="step-content">
+          <h4>Select Your Seat</h4>
+
+          <!-- Coach filter for trains -->
+          <div *ngIf="selectedOption?.type === 'train' && coaches.length > 0" class="coach-selector">
+            <label>Coach</label>
+            <div class="coach-chips">
+              <button *ngFor="let coach of coaches"
+                class="filter-chip"
+                [class.active]="selectedCoach === coach"
+                (click)="selectedCoach = coach">
+                {{ coach }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Flight baggage info -->
+          <div *ngIf="selectedOption?.type === 'flight' && selectedOption?.flightSeatLayout" class="baggage-info">
+            <ion-icon name="airplane-outline"></ion-icon>
+            Baggage: {{ selectedOption?.flightSeatLayout?.baggageAllowance }}
+          </div>
+
+          <!-- Seat Grid -->
+          <div class="seat-grid" *ngIf="filteredSeats.length > 0">
+            <div *ngFor="let seat of filteredSeats"
+              class="seat-cell"
+              [class.available]="seat.isAvailable"
+              [class.unavailable]="!seat.isAvailable"
+              [class.selected]="isSeatSelected(seat)"
+              (click)="selectSeat(seat)">
+              {{ seat.seatNumber }}
+              <span class="seat-sub" *ngIf="selectedOption?.type === 'train'">{{ seat.berth?.charAt(0) }}</span>
+              <span class="seat-sub" *ngIf="selectedOption?.type === 'flight'">{{ seat.position?.charAt(0) }}</span>
+            </div>
+          </div>
+
+          <!-- Legend -->
+          <div class="seat-legend">
+            <span class="legend-item"><span class="dot available"></span> Available</span>
+            <span class="legend-item"><span class="dot unavailable"></span> Taken</span>
+            <span class="legend-item"><span class="dot selected"></span> Selected</span>
+          </div>
+
+         <!-- Selected seats info -->
+          <div *ngIf="selectedSeats.length > 0" class="selected-seat-info">
+            ✅ Selected ({{ selectedSeats.length }}/{{ passengerCount }}):
+            <strong>{{ selectedSeats.join(', ') }}</strong>
+          </div>
+
+          <div *ngIf="seatsStillNeeded > 0" class="seats-needed-hint">
+            👆 Pick {{ seatsStillNeeded }} more seat{{ seatsStillNeeded > 1 ? 's' : '' }}
+          </div>
+
+          <div class="step-actions">
+            <ion-button fill="outline" (click)="bookingStep = 'passenger'">
+              <ion-icon slot="start" name="arrow-back-outline"></ion-icon> Back
+            </ion-button>
+            <ion-button (click)="proceedToPayment()" [disabled]="selectedSeats.length < passengerCount">
+              Continue <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
+            </ion-button>
+          </div>
+
+          <ion-button expand="block" fill="clear" size="small" (click)="skipSeatSelection()">
+            Skip — Auto Assign Seat
+          </ion-button>
+        </div>
+
+        <!-- ── Step 3: Payment ────────────────────────────────────────────── -->
+        <div *ngIf="bookingStep === 'payment'" class="step-content">
+          <h4>Payment</h4>
+
+          <div class="amount-summary">
+            <span>Total Amount</span>
+            <strong>₹{{ totalPrice }}</strong>
+            <span class="price-breakup">₹{{ selectedOption?.price }} × {{ passengerCount }} passenger{{ passengerCount > 1 ? 's' : '' }}</span>
+          </div>
+
+          <!-- Payment Method Tabs -->
+          <div class="payment-tabs">
+            <button class="payment-tab" [class.active]="paymentMethod === 'upi'" (click)="setPaymentMethod('upi')">
+              <ion-icon name="phone-portrait-outline"></ion-icon> UPI
+            </button>
+            <button class="payment-tab" [class.active]="paymentMethod === 'card'" (click)="setPaymentMethod('card')">
+              <ion-icon name="card-outline"></ion-icon> Card
+            </button>
+            <button class="payment-tab" [class.active]="paymentMethod === 'netbanking'" (click)="setPaymentMethod('netbanking')">
+              <ion-icon name="globe-outline"></ion-icon> Net Banking
+            </button>
+            <button class="payment-tab" [class.active]="paymentMethod === 'wallet'" (click)="setPaymentMethod('wallet')">
+              <ion-icon name="wallet-outline"></ion-icon> Wallet
+            </button>
+          </div>
+
+          <!-- UPI -->
+          <div *ngIf="paymentMethod === 'upi'" class="payment-form">
+            <div class="upi-apps">
+              <button class="upi-app-btn" (click)="upiId = 'phonepeupi@ybl'">
+                <span class="upi-icon">📱</span> PhonePe
+              </button>
+              <button class="upi-app-btn" (click)="upiId = 'gpayupi@okicici'">
+                <span class="upi-icon">G</span> GPay
+              </button>
+              <button class="upi-app-btn" (click)="upiId = 'paytmupi@paytm'">
+                <span class="upi-icon">💙</span> Paytm
+              </button>
+            </div>
+            <div class="form-group">
+              <label>Or enter UPI ID</label>
+              <input type="text" [(ngModel)]="upiId" placeholder="yourname@bank" class="form-input"/>
+            </div>
+          </div>
+
+          <!-- Card -->
+          <div *ngIf="paymentMethod === 'card'" class="payment-form">
+            <div class="form-group">
+              <label>Card Number *</label>
+              <input type="text" [(ngModel)]="cardNumber" placeholder="16-digit card number" class="form-input" maxlength="16"/>
+            </div>
+            <div class="form-row">
+              <div class="form-group half">
+                <label>Expiry *</label>
+                <input type="text" [(ngModel)]="cardExpiry" placeholder="MM/YY" class="form-input" maxlength="5"/>
+              </div>
+              <div class="form-group half">
+                <label>CVV *</label>
+                <input type="password" [(ngModel)]="cardCvv" placeholder="3 digits" class="form-input" maxlength="3"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Name on Card *</label>
+              <input type="text" [(ngModel)]="cardName" placeholder="As printed on card" class="form-input"/>
+            </div>
+          </div>
+
+          <!-- Net Banking -->
+          <div *ngIf="paymentMethod === 'netbanking'" class="payment-form">
+            <div class="bank-grid">
+              <button *ngFor="let bank of ['SBI','HDFC','ICICI','Axis','Kotak','PNB','BOB','Canara']"
+                class="bank-btn"
+                [class.active]="selectedBank === bank"
+                (click)="selectedBank = bank">
+                {{ bank }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Wallet -->
+          <div *ngIf="paymentMethod === 'wallet'" class="payment-form">
+            <div class="wallet-grid">
+              <button *ngFor="let wallet of ['Paytm','PhonePe','Amazon Pay','MobiKwik','Freecharge']"
+                class="wallet-btn"
+                [class.active]="selectedWallet === wallet"
+                (click)="selectedWallet = wallet">
+                {{ wallet }}
+              </button>
+            </div>
+          </div>
+
+          <div class="step-actions">
+            <ion-button fill="outline" (click)="bookingStep = 'seat'">
+              <ion-icon slot="start" name="arrow-back-outline"></ion-icon> Back
+            </ion-button>
+            <ion-button [disabled]="!paymentValid || bookingProcessing" (click)="confirmBooking()">
+              <ion-spinner *ngIf="bookingProcessing" name="crescent"></ion-spinner>
+              <span *ngIf="!bookingProcessing">Pay ₹{{ totalPrice }}</span>
+            </ion-button>
+          </div>
+        </div>
+
+        <!-- ── Step 4: Confirmation ───────────────────────────────────────── -->
+        <div *ngIf="bookingStep === 'confirmation' && completedBooking" class="step-content confirmation-step">
+
+          <div class="confirm-icon">✅</div>
+          <h3>Booking Confirmed!</h3>
+
+          <div class="booking-summary">
+            <div class="summary-row">
+              <span>Booking ID</span>
+              <strong>{{ completedBooking.bookingId }}</strong>
+            </div>
+           <div class="summary-row">
+              <span>Passengers</span>
+              <strong>{{ completedBooking.passengerCount }}</strong>
+            </div>
+            <div class="summary-row">
+              <span>Primary Passenger</span>
+              <strong>{{ completedBooking.passenger.name }} (Age: {{ completedBooking.passenger.age }})</strong>
+            </div>
+            <div *ngFor="let extra of completedBooking.extraPassengers; let i = index" class="summary-row">
+              <span>Passenger {{ i + 2 }}</span>
+              <strong>{{ extra.name }} (Age: {{ extra.age }})</strong>
+            </div>
+            <div class="summary-row">
+              <span>Seats</span>
+              <strong>{{ completedBooking.selectedSeat }}</strong>
+            </div>
+            <div class="summary-row">
+              <span>From</span>
+              <strong>
+                {{ selectedOption?.origin?.airport_name ?? journeyFrom }}
+                <span *ngIf="selectedOption?.origin?.iata_code" class="iata-small">({{ selectedOption?.origin?.iata_code }})</span>
+              </strong>
+            </div>
+            <div class="summary-row">
+              <span>To</span>
+              <strong>
+                {{ selectedOption?.destination?.airport_name ?? journeyTo }}
+                <span *ngIf="selectedOption?.destination?.iata_code" class="iata-small">({{ selectedOption?.destination?.iata_code
+                  }})</span>
+              </strong>
+            </div>
+            <div class="summary-row">
+              <span>Departure</span>
+              <strong>{{ selectedOption?.departure_time }} · {{ journeyDate }}</strong>
+            </div>
+            <div class="summary-row">
+              <span>Amount Paid</span>
+              <strong>₹{{ completedBooking.amountPaid }}</strong>
+            </div>
+            <div class="summary-row">
+              <span>Payment</span>
+              <strong>{{ completedBooking.paymentMethod | uppercase }}</strong>
+            </div>
+          </div>
+
+          <p class="confirm-note">Confirmation sent to {{ completedBooking.contactEmail }}</p>
+
+          <ion-button expand="block" (click)="proceedToReturnPrompt()">
+            <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+            Done
+          </ion-button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</ion-content>

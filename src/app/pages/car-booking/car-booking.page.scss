@@ -1,0 +1,688 @@
+.container {
+  height: 100%;
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.ai-chat-container {
+  background: rgba(255, 255, 255, 0.98);
+  border-radius: 24px;
+  padding: 20px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(10px);
+
+  h2 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-align: center;
+    flex-shrink: 0;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  > p {
+    text-align: center;
+    color: #6b7280;
+    font-size: 14px;
+    margin: 0 0 12px;
+    line-height: 1.4;
+    flex-shrink: 0;
+  }
+}
+
+// ─── BOOKING SUMMARY ──────────────────────
+.booking-summary {
+  background: linear-gradient(135deg, rgba(240, 147, 251, 0.1) 0%, rgba(245, 87, 108, 0.1) 100%);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  text-align: center;
+  flex-shrink: 0;
+  border: 1px dashed rgba(240, 147, 251, 0.3);
+
+  .summary-text {
+    font-size: 13px;
+    color: #f5576c;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+}
+
+// ─── POPULAR ROUTES ───────────────────────
+.popular-routes {
+  margin-bottom: 10px;
+  flex-shrink: 0;
+
+  .popular-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .routes-scroll {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .route-chip {
+    background: white;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 20px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #f5576c;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    transition: all 0.2s ease;
+
+    &:active {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: white;
+      border-color: transparent;
+      transform: scale(0.95);
+    }
+  }
+}
+
+// ─── MESSAGES ─────────────────────────────
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin-bottom: 12px;
+  padding: 14px;
+  background: linear-gradient(to bottom, #f9fafb 0%, #f3f4f6 100%);
+  border-radius: 16px;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+
+    &:hover {
+      background: #94a3b8;
+    }
+  }
+
+  .message {
+    margin-bottom: 12px;
+    display: flex;
+    animation: slideIn 0.3s ease-out;
+    width: 100%;
+
+    &.user {
+      justify-content: flex-end;
+
+      .bubble {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        border-radius: 18px 18px 4px 18px;
+        box-shadow: 0 3px 10px rgba(245, 87, 108, 0.3);
+      }
+    }
+
+    &.assistant {
+      justify-content: flex-start;
+
+      .bubble {
+        background: white;
+        color: #1f2937;
+        border-radius: 18px 18px 18px 4px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+    }
+
+    &.system {
+      justify-content: center;
+
+      .bubble {
+        background: rgba(240, 147, 251, 0.1);
+        color: #f5576c;
+        border-radius: 18px;
+        font-size: 12px;
+        padding: 8px 12px;
+      }
+    }
+
+    .bubble {
+      padding: 12px 16px;
+      max-width: 78%;
+      min-width: 60px;
+      font-size: 14px;
+      line-height: 1.5;
+      word-wrap: break-word;
+      word-break: break-word;
+      overflow-wrap: break-word;
+      white-space: pre-wrap;
+      hyphens: auto;
+    }
+  }
+}
+
+// ─── TYPING INDICATOR ─────────────────────
+.typing-indicator {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  padding: 4px 0;
+
+  span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #f5576c;
+    animation: typing 1.4s infinite;
+
+    &:nth-child(2) { animation-delay: 0.2s; }
+    &:nth-child(3) { animation-delay: 0.4s; }
+  }
+}
+
+// ─── CAR RESULTS ───────────────────────────
+.car-results {
+  max-height: 340px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+  }
+
+  h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1f2937;
+    margin: 0 0 10px;
+    padding: 0 2px;
+    position: sticky;
+    top: 0;
+    background: rgba(255, 255, 255, 0.97);
+    z-index: 1;
+    padding-bottom: 8px;
+    border-bottom: 1.5px solid #f3f4f6;
+  }
+}
+
+.car-card {
+  margin: 0 0 10px;
+  border-radius: 14px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  border: 2px solid transparent;
+  background: white;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(245, 87, 108, 0.2);
+    border-color: rgba(245, 87, 108, 0.35);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  ion-card-header {
+    padding: 12px 14px 10px;
+    border-bottom: 1px solid #f3f4f6;
+  }
+
+  ion-card-content {
+    padding: 12px 14px 14px;
+  }
+}
+
+// ─── CAR HEADER ────────────────────────
+.car-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+
+  .car-info {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+
+    ion-icon {
+      font-size: 26px;
+      color: #f5576c;
+      flex-shrink: 0;
+    }
+
+    div {
+      min-width: 0;
+      flex: 1;
+    }
+
+    ion-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1f2937;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .car-type {
+      font-size: 11px;
+      color: #9ca3af;
+      margin: 2px 0 0;
+    }
+  }
+
+  .price-tag {
+    text-align: right;
+    flex-shrink: 0;
+
+    .price {
+      display: block;
+      font-size: 19px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+    }
+
+    .per-day {
+      font-size: 10px;
+      color: #9ca3af;
+      margin-top: 1px;
+      display: block;
+    }
+  }
+}
+
+// ─── CAR DETAILS (Specs) ───────────────
+.car-details {
+  .specs-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    .spec-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: #6b7280;
+      font-weight: 600;
+
+      ion-icon {
+        font-size: 16px;
+        color: #f5576c;
+      }
+    }
+  }
+
+  // ─── BADGES ROW ─────────────────────────
+  .car-meta {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding-top: 10px;
+    border-top: 1px solid #f3f4f6;
+
+    ion-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 10px;
+    }
+
+    .badge-feature {
+      background: rgba(240, 147, 251, 0.1);
+      color: #f5576c;
+    }
+
+    .badge-rating {
+      background: rgba(251, 191, 36, 0.1);
+      color: #f59e0b;
+    }
+  }
+}
+
+// ─── BOOKING CONFIRMATION ─────────────────
+.booking-confirmation {
+  margin-bottom: 10px;
+  flex-shrink: 0;
+  animation: slideIn 0.5s ease-out;
+
+  .confirmation-card {
+    margin: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(240, 147, 251, 0.05) 0%, rgba(245, 87, 108, 0.05) 100%);
+    border: 2px solid rgba(34, 197, 94, 0.3);
+    box-shadow: 0 4px 16px rgba(34, 197, 94, 0.15);
+
+    ion-card-header {
+      padding: 16px;
+      border-bottom: 1px solid rgba(34, 197, 94, 0.1);
+    }
+
+    ion-card-content {
+      padding: 16px;
+    }
+
+    .confirmation-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      .success-icon {
+        font-size: 32px;
+        color: #22c55e;
+        animation: scaleIn 0.5s ease-out;
+      }
+
+      ion-card-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #22c55e;
+        margin: 0;
+      }
+    }
+
+    .confirmation-details {
+      .detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px dashed #e5e7eb;
+
+        &:last-of-type {
+          border-bottom: none;
+        }
+
+        &.total {
+          padding-top: 14px;
+          margin-top: 6px;
+          border-top: 2px solid rgba(34, 197, 94, 0.2);
+          border-bottom: none;
+
+          .label {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1f2937;
+          }
+
+          .value {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+          }
+        }
+
+        .label {
+          font-size: 13px;
+          color: #6b7280;
+          font-weight: 600;
+        }
+
+        .value {
+          font-size: 14px;
+          color: #1f2937;
+          font-weight: 600;
+
+          &.reference {
+            font-family: 'Courier New', monospace;
+            background: rgba(245, 87, 108, 0.1);
+            padding: 4px 10px;
+            border-radius: 6px;
+            color: #f5576c;
+            font-weight: 700;
+            letter-spacing: 1px;
+          }
+        }
+      }
+    }
+
+    .new-booking-btn {
+      margin-top: 16px;
+      --background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --border-radius: 12px;
+      font-weight: 600;
+      text-transform: none;
+      height: 44px;
+    }
+  }
+}
+
+// ─── SUGGESTION CHIPS ─────────────────────
+.suggestions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 2px 0;
+  overflow-x: auto;
+  flex-shrink: 0;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  .suggestion-chip {
+    background: white;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 18px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #f5576c;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    transition: all 0.2s ease;
+
+    &:active {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: white;
+      border-color: transparent;
+      transform: scale(0.95);
+    }
+  }
+}
+
+// ─── INPUT SECTION ────────────────────────
+.input-section {
+  margin-top: auto;
+  flex-shrink: 0;
+
+  ion-item {
+    --background: white;
+    --border-radius: 26px;
+    --padding-start: 18px;
+    --padding-end: 6px;
+    --inner-padding-end: 0;
+    --min-height: 50px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+    border-radius: 26px;
+    border: 2px solid rgba(245, 87, 108, 0.12);
+    transition: all 0.3s ease;
+
+    &:focus-within {
+      border-color: rgba(245, 87, 108, 0.35);
+      box-shadow: 0 6px 18px rgba(245, 87, 108, 0.18);
+    }
+
+    ion-input {
+      --padding-start: 0;
+      font-size: 14px;
+
+      &::placeholder {
+        color: #9ca3af;
+      }
+    }
+
+    ion-button {
+      --border-radius: 50%;
+      --padding-start: 0;
+      --padding-end: 0;
+      --background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      height: 42px;
+      width: 42px;
+      margin: 4px;
+      box-shadow: 0 3px 10px rgba(245, 87, 108, 0.3);
+      transition: transform 0.2s;
+
+      &:active:not([disabled]) {
+        transform: scale(0.92);
+      }
+
+      &[disabled] {
+        opacity: 0.45;
+      }
+
+      ion-icon {
+        font-size: 20px;
+      }
+    }
+  }
+}
+
+// ─── ANIMATIONS ───────────────────────────
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes typing {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes scaleIn {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+// ─── RESPONSIVE (small phones) ────────────
+@media (max-width: 375px) {
+  .container {
+    padding: 12px;
+  }
+
+  .ai-chat-container {
+    padding: 14px;
+
+    h2 { font-size: 20px; }
+    > p { font-size: 12px; }
+  }
+
+  .messages {
+    min-height: 160px;
+    padding: 10px;
+
+    .message .bubble {
+      max-width: 82%;
+      font-size: 13px;
+      padding: 10px 13px;
+    }
+  }
+
+  .car-card {
+    ion-card-header { padding: 10px 12px 8px; }
+    ion-card-content { padding: 10px 12px 12px; }
+
+    .car-header {
+      .car-info {
+        ion-icon { font-size: 22px; }
+        ion-card-title { font-size: 14px; }
+      }
+      .price-tag .price { font-size: 17px; }
+    }
+
+    .specs-info .spec-item {
+      font-size: 11px;
+      ion-icon { font-size: 14px; }
+    }
+  }
+
+  .suggestions .suggestion-chip {
+    padding: 6px 11px;
+    font-size: 11px;
+  }
+
+  .input-section ion-item {
+    --min-height: 46px;
+    ion-button { height: 38px; width: 38px; }
+  }
+}
